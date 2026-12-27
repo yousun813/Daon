@@ -26,7 +26,7 @@ metadata:
    - formatNumber import가 있지만 stats.tsx에서 사용되지 않음 (미사용 import)
 
 3. **콘텐츠에 버전 불일치** - hero.tsx와 faq.tsx에 "Next.js 16", "Tailwind CSS v4"가 하드코딩됨
-   - 실제 package.json에는 next@16.2.6이 있으나 공식 Next.js 최신은 15.x
+   - 실제 package.json은 next@16.2.6 / tailwindcss v4 기준이므로 콘텐츠 버전 표기도 package.json과 일치해야 함
 
 4. **외부 링크 rel 속성 누락** - hero.tsx의 GitHub 버튼에 rel="noopener noreferrer" 없음
    - cta.tsx의 GitHub Clone 버튼도 동일 문제

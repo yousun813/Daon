@@ -1,13 +1,13 @@
 ---
 name: project-architecture
-description: Next.js 15/React 19 스타터킷 프로젝트의 전체 아키텍처, 기술 스택, 디렉토리 구조 요약
+description: Next.js 16/React 19 스타터킷 프로젝트의 전체 아키텍처, 기술 스택, 디렉토리 구조 요약
 metadata:
   type: project
 ---
 
 # 프로젝트 아키텍처
 
-Next.js 15(실제로는 next@16.2.6 사용 중), React 19, Tailwind CSS v4, shadcn/ui 기반 랜딩 페이지 스타터킷.
+Next.js 16(실제로는 next@16.2.6 사용 중), React 19, Tailwind CSS v4, shadcn/ui 기반 랜딩 페이지 스타터킷.
 
 ## 기술 스택 (package.json 기준)
 - next: 16.2.6 (주의: hero/faq 등 컴포넌트에 "Next.js 16"이라고 하드코딩되어 있음)
