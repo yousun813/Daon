@@ -4,107 +4,85 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 프로젝트 개요
 
-Next.js 16 기반의 마케팅/랜딩 페이지 프로젝트입니다. 다크모드 지원, shadcn/ui 컴포넌트, Tailwind CSS를 활용합니다.
+**little atelier.(리틀아틀리에)** — 인형 제작 사업의 포트폴리오 사이트입니다. Next.js 16 App Router 기반이며 Vercel에 배포합니다.
+
+사이트의 목적과 필요 기능:
+
+- **주요 사업 소개**: 봉제인형, 캐릭터 인형, 대형 조형물, 막대 인형 등 제작 분야 (`STUDIO_CATEGORIES`)
+- **상품(작품) 소개**: 포트폴리오 형태의 작품 목록/상세
+- **제작 문의**: 맞춤 제작 문의 폼 (`/contact`, React Hook Form + Zod)
+- **관리자 페이지**: 필요해질 경우에만 도입 (작품 등록/수정, 문의 확인). 도입 시 `app/admin/` 라우트 그룹 + `proxy.ts` 낙관적 검사 + 데이터 접근 계층에서 실제 권한 검증
+
+> 현재는 홈페이지 중심의 정적 마케팅 사이트입니다. DB, 인증, API는 아직 없으며 작품 데이터는 컴포넌트에 하드코딩되어 있습니다. 작품이 늘어나면 `lib/`의 데이터 모듈로 분리하는 것을 우선 고려합니다.
 
 ## 주요 명령어
 
 ```bash
-npm run dev       # 개발 서버 실행 (localhost:3000)
-npm run build     # 프로덕션 빌드
-npm run start     # 빌드된 앱 실행
-npm run lint      # ESLint 검사
+npm run dev       # 개발 서버 (localhost:3000, Turbopack 기본)
+npm run build     # 프로덕션 빌드 (타입 오류도 함께 검증)
+npm run start     # 빌드 결과 실행
+npm run lint      # ESLint 9 flat config (`next lint` 아님)
+npx tsc --noEmit  # 타입 체크 (별도 스크립트 없음)
 ```
 
-## 프로젝트 구조
+테스트 러너는 설치되어 있지 않습니다. `--turbopack` 플래그는 붙이지 않습니다.
 
-### Pages (App Router)
+## 기술 스택 (package.json 기준)
 
-- `app/page.tsx` - 홈페이지 (Hero, Features, Stats, CTA, FAQ 섹션)
-- `app/docs/page.tsx` - 문서
-- `app/about/page.tsx` - 소개
-- `app/blog/page.tsx` - 블로그
-- `app/contact/page.tsx` - 연락처
+| 구분 | 사용 버전/도구 | 비고 |
+| --- | --- | --- |
+| 프레임워크 | Next.js 16.2 (App Router) | `params`/`searchParams`/`cookies()`/`headers()` 비동기, `middleware.ts` 대신 `proxy.ts` |
+| UI 런타임 | React 19.2 | |
+| 언어 | TypeScript 5 | 경로 별칭 `@/*` = 프로젝트 루트 |
+| 스타일 | Tailwind CSS v4 | `tailwind.config` 없음, `app/globals.css`에서 설정 (oklch 변수) |
+| 컴포넌트 | shadcn/ui (`radix-nova`) + `radix-ui` 통합 패키지 | `components.json` 참고 |
+| 검증 | Zod 3 | `@hookform/resolvers` 도입 시 Zod 3/4 모두 지원 |
+| 기타 | next-themes, sonner, lucide-react, date-fns | |
+| 미설치(필요 시 도입) | Zustand, React Hook Form + @hookform/resolvers | 도입 시 이 표 갱신 |
 
-### Components 구조
+스택/버전이 바뀌면 `docs/guides/`와 `.claude/agents/` 문서도 함께 갱신합니다.
 
-```
-components/
-├── ui/           # shadcn/ui 컴포넌트 (button, card, input 등)
-├── layout/       # 재사용 레이아웃 (header, footer, theme-toggle)
-└── sections/     # 페이지 섹션 컴포넌트 (hero, features, stats, cta, faq)
-```
+## 아키텍처
 
-### Utilities
+### 홈페이지 = 섹션 조합
 
-- `lib/utils.ts` - 유틸리티 함수 (cn(), clsx + tailwind-merge)
-- `lib/constants.ts` - 사이트 설정 (SITE_CONFIG)
-- `lib/validators.ts` - Zod 스키마
-- `lib/format.ts` - 포맷팅 함수
-- `lib/string.ts` - 문자열 처리 함수
+`app/page.tsx`는 `components/sections/`의 섹션을 순서대로 조합할 뿐입니다.
 
-## 아키텍처 패턴
+- 첫 화면(`HeroSection` + `StudioSection`)은 `md:h-[calc(100dvh-5rem)]` 래퍼로 감싸 데스크톱에서 스크롤 없이 꽉 차게 구성합니다. 5rem은 헤더 높이이므로 **헤더 높이를 바꾸면 이 값도 함께 수정**합니다.
+- 그 아래(`WorksSection` → `StudioStorySection` → `OrderCtaSection`)는 `bg-atelier-paper` 래퍼 안에 이어집니다.
+- 섹션 id(`#studio`, `#portfolio`, `#custom` 등)가 `lib/constants.ts`의 `NAV_ITEMS` 앵커와 연결됩니다. 섹션 id를 바꾸면 `NAV_ITEMS`도 수정합니다.
 
-### 테마 시스템
+### 일러스트와 이미지 자리
 
-- `next-themes` + `ThemeProvider`로 다크모드 구현
-- `app/layout.tsx`에서 `enableSystem`, `disableTransitionOnChange` 설정
-- 클라이언트 컴포넌트에서 `useTheme()` 훅 사용
+실제 사진이 없는 상태라 `components/illustrations/`의 SVG 컴포넌트(doll, bunny, category-icons 등)를 `components/common/image-panel.tsx`(`ImagePanel`, 1:1 비율 자리표시) 안에 넣어 사용합니다. 실제 작품 사진이 준비되면 `ImagePanel` 내부만 `next/image`로 교체하는 방향으로 설계합니다.
 
-### 섹션 기반 홈페이지
+### 레이아웃과 테마
 
-- 각 섹션은 독립적인 컴포넌트로 분리
-- 페이지에서 섹션들을 조합하여 구성
-- 섹션 재사용 가능하도록 설계
+- `app/layout.tsx`가 `ThemeProvider`(next-themes, `attribute="class"`) → `Header` + `main` + `Footer` + `Toaster` 구조를 한 번만 정의합니다. 페이지에서 Header/Footer를 다시 넣지 않습니다.
+- 사이트 전체 배경은 `from-atelier-from to-atelier-to` 그라데이션, 글자색은 `text-atelier-ink`입니다.
+- 폰트: 본문 `font-body`(Gowun Dodum), 제목/강조 `font-display`(Gaegu), 그 외 Geist. 모두 `next/font/google`로 로드하며 CSS 변수는 `app/globals.css`의 `@theme inline`에서 매핑합니다.
+- 브랜드 색은 `atelier-*` 토큰(`atelier-ink`, `atelier-paper`, `atelier-wave`, `atelier-mint`, `atelier-sky` 등)이며 `app/globals.css`에 정의되어 있습니다. 새 색을 하드코딩하지 말고 토큰을 추가해서 사용합니다.
+- 다크모드 variant는 `@custom-variant dark (&:is(.dark *))` 방식입니다.
 
-### UI 컴포넌트
+### 사이트 설정과 내비게이션
 
-- shadcn/ui 기반 컴포넌트들
-- Tailwind CSS + CVA (class-variance-authority)로 스타일링
-- `cn()` 함수로 클래스 병합 (tailwind-merge 사용)
+`lib/constants.ts`가 `SITE_CONFIG`, `NAV_ITEMS`, `STUDIO_CATEGORIES`를 보관하고 타입은 `types/index.ts`에 있습니다. 헤더/푸터/모바일 메뉴가 모두 여기서 읽으므로 링크는 이 파일만 수정합니다.
+
+### 문의 페이지
+
+- `app/contact/page.tsx`는 현재 "준비 중" 자리표시입니다. 제작 문의 폼으로 구현하며, `docs/guides/forms-react-hook-form.md`를 따르고 스키마는 `lib/validators.ts`(현재 `emailSchema`, `phoneSchema`만 있음)에 추가합니다.
 
 ## 개발 가이드라인
 
-### 새 컴포넌트 생성
+- 새 컴포넌트: shadcn/ui 재사용 우선. `components/ui`(shadcn), `components/layout`, `components/sections`, `components/common`(재사용 조각), `components/illustrations`(SVG) 중 알맞은 곳에 둡니다. 클라이언트 전용 기능이 있을 때만 `"use client"`.
+- 새 페이지: `app/<name>/page.tsx`, 서버 컴포넌트가 기본값.
+- 스타일: Tailwind 유틸리티 + `cn()`(`lib/utils.ts`). 동적 variant는 CVA. 별도 CSS 파일은 만들지 않고 `globals.css`만 사용.
+- Tailwind v4 이름 변경 주의: `shadow-sm`→`shadow-xs`, `outline-none`→`outline-hidden`, `ring`→`ring-3`, `rounded-sm`→`rounded-xs` 등(기존 shadcn 컴포넌트에는 v3 표기가 남아 있을 수 있음).
+- 반응형 필수(모바일 우선), 순환 참조 금지.
+- 모든 문서/주석/커밋 메시지는 한국어, 식별자는 영어.
 
-1. `components/` 폴더에 적절한 카테고리 선택 (ui, layout, sections)
-2. `.tsx` 파일로 컴포넌트 작성
-3. 클라이언트 전용 기능은 `"use client"` 지시어 추가
-4. shadcn/ui 컴포넌트 재사용 최우선
+## 가이드 문서 및 서브에이전트
 
-### 새 페이지 추가
-
-1. `app/` 폴더에 `[name]/page.tsx` 생성
-2. 레이아웃은 자동 상속 (app/layout.tsx)
-3. 페이지는 서버 컴포넌트 기본값 (필요시 "use client" 추가)
-
-### 유효성 검사
-
-- Zod 스키마를 `lib/validators.ts`에 정의
-- 폼에서 React Hook Form + Zod 조합 사용
-
-### 스타일링
-
-- 모든 스타일은 Tailwind CSS 사용
-- 컴포넌트별 별도 CSS 파일 없음 (globals.css만 사용)
-- 동적 스타일은 CVA 또는 조건부 className 사용
-
-### 경로 별칭
-
-- `@/*` = 프로젝트 루트
-- `@/components`, `@/lib` 등으로 import
-
-## 주의사항
-
-- 기본 언어는 한국어 (layout.tsx에서 `lang="ko"`)
-- 모든 페이지는 Header + main + Footer 구조 자동 적용
-- Toaster 컴포넌트는 layout.tsx에서 한 번만 정의
-- ThemeProvider는 필수 (다크모드 지원)
-- 모든 문서 및 마크다운 파일은 한국어로 작성
-
-## 의존성 특징
-
-- `sonner`: 토스트 알림 표시
-- `radix-ui`: 접근성 좋은 UI 원시 요소
-- `clsx + tailwind-merge`: className 병합 유틸
-- `date-fns`: 날짜 포맷팅
-- `lucide-react`: 아이콘 라이브러리
+- 가이드: `docs/guides/` — `nextjs-16.md`, `project-structure.md`, `component-patterns.md`, `styling-guide.md`, `forms-react-hook-form.md`, `vercel-deploy.md`
+- 서브에이전트: `.claude/agents/` — `nextjs-app-developer`, `ui-markup-specialist`, `code-reviewer`, `auto-test-runner`, `prd-generator`, `prd-validator`, `development-planner`, `starter-cleaner`
+- MCP(`.mcp.json`): context7(최신 라이브러리 문서), shadcn(컴포넌트 설치), playwright, sequential-thinking, shrimp-task-manager. 라이브러리 API를 쓰기 전에는 context7로 확인합니다.
