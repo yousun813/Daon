@@ -20,14 +20,14 @@ export function MobileMenu({ items }: MobileMenuProps) {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="md:hidden">
+        <Button variant="ghost" size="icon" className="text-atelier-ink md:hidden">
           <Menu className="size-5" />
           <span className="sr-only">메뉴 열기</span>
         </Button>
       </SheetTrigger>
       <SheetContent side="left" className="w-[240px]">
         <SheetHeader>
-          <SheetTitle>네비게이션</SheetTitle>
+          <SheetTitle className="font-display text-2xl">little atelier.</SheetTitle>
         </SheetHeader>
         <nav className="flex flex-col gap-4 mt-8">
           {items.map((item) => (

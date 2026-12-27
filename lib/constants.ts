@@ -1,35 +1,21 @@
 import type { NavItem, SiteConfig } from "@/types"
 
 export const SITE_CONFIG: SiteConfig = {
-  name: "Next.js Starter Kit",
-  description: "모던 웹 개발을 위한 Next.js 16 스타터 킷",
+  name: "little atelier.",
+  description: "작은 손끝에서 시작되는 특별한 인형을 만나보세요. 리틀아틀리에",
   url: "https://example.com",
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  {
-    label: "기능",
-    href: "#features",
-  },
-  {
-    label: "FAQ",
-    href: "#faq",
-  },
-  {
-    label: "GitHub",
-    href: "https://github.com",
-    external: true,
-  },
+  { label: "작품소개", href: "#studio" },
+  { label: "포트폴리오", href: "#portfolio" },
+  { label: "맞춤제작", href: "#custom" },
+  { label: "문의", href: "/contact" },
 ]
 
-export const FOOTER_LINKS = {
-  product: [
-    { label: "기능", href: "#features" },
-    { label: "문서", href: "/docs" },
-  ],
-  company: [
-    { label: "소개", href: "/about" },
-    { label: "블로그", href: "/blog" },
-    { label: "연락처", href: "/contact" },
-  ],
-}
+export const STUDIO_CATEGORIES = [
+  { key: "bear", label: "봉제인형" },
+  { key: "rabbit", label: "캐릭터 인형" },
+  { key: "star", label: "대형 조형물" },
+  { key: "flag", label: "막대 인형" },
+] as const

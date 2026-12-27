@@ -44,6 +44,22 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --font-body: var(--font-gowun), var(--font-geist-sans), sans-serif;
+  --font-display: var(--font-gaegu), var(--font-gowun), sans-serif;
+  --color-atelier-from: var(--atelier-from);
+  --color-atelier-to: var(--atelier-to);
+  --color-atelier-wave: var(--atelier-wave);
+  --color-atelier-ink: var(--atelier-ink);
+  --color-atelier-soft: var(--atelier-soft);
+  --color-atelier-accent: var(--atelier-accent);
+  --color-atelier-accent-fg: var(--atelier-accent-fg);
+  --color-atelier-circle: var(--atelier-circle);
+  --color-atelier-paper: var(--atelier-paper);
+  --color-atelier-footer: var(--atelier-footer);
+  --color-atelier-panel: var(--atelier-panel);
+  --color-atelier-mint: var(--atelier-mint);
+  --color-atelier-sky: var(--atelier-sky);
+  --color-atelier-butter: var(--atelier-butter);
 }
 
 :root {
@@ -79,6 +95,20 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --atelier-from: #f3e5d9;
+  --atelier-to: #faf1e8;
+  --atelier-wave: #fde7e4;
+  --atelier-ink: #6b4636;
+  --atelier-soft: #8a6a5b;
+  --atelier-accent: #7b5240;
+  --atelier-accent-fg: #fff6f1;
+  --atelier-circle: #fbd9d9;
+  --atelier-paper: #fffdf9;
+  --atelier-footer: #f6ebe0;
+  --atelier-panel: #fffefb;
+  --atelier-mint: #e3eedf;
+  --atelier-sky: #e1eaf5;
+  --atelier-butter: #f8eed9;
 }
 
 .dark {
@@ -113,6 +143,20 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  --atelier-from: #2b2220;
+  --atelier-to: #33282a;
+  --atelier-wave: #3b2d31;
+  --atelier-ink: #f3dfd4;
+  --atelier-soft: #cdb2a6;
+  --atelier-accent: #e8c4b0;
+  --atelier-accent-fg: #3a2a24;
+  --atelier-circle: #4a3438;
+  --atelier-paper: #241b1d;
+  --atelier-footer: #2b2220;
+  --atelier-panel: #33282b;
+  --atelier-mint: #2f3b31;
+  --atelier-sky: #2c3646;
+  --atelier-butter: #3d3626;
 }
 
 @layer base {
