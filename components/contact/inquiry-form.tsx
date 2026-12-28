@@ -1,11 +1,12 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { unstable_rethrow } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
+import { submitInquiry } from "@/app/contact/actions"
 import { LoadingButton } from "@/components/common/loading-button"
 import { CustomerTypeToggle } from "@/components/contact/customer-type-toggle"
 import {
@@ -23,10 +24,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import type { SiteContentMap } from "@/lib/data/site-content"
 import { PURPOSE_LABELS, PURPOSES, type CustomerType } from "@/lib/enums"
-import {
-  submitInquiry,
-  type InquiryFieldErrors,
-} from "@/lib/inquiry/submit-inquiry"
+import type { InquiryFieldErrors } from "@/lib/inquiry/types"
 import { cn } from "@/lib/utils"
 import {
   inquirySchema,
@@ -50,10 +48,7 @@ export function InquiryForm({
   work,
   minDate,
 }: InquiryFormProps) {
-  const router = useRouter()
   const [referenceWork, setReferenceWork] = useState(work)
-  // 성공 후 화면이 바뀔 때까지 버튼을 잠근다
-  const [isRedirecting, setIsRedirecting] = useState(false)
 
   const {
     register,
@@ -87,6 +82,11 @@ export function InquiryForm({
   })
   const customerType = useWatch({ control, name: "customerType" })
 
+  // 중복 제출 방지 토큰. 실패 후 다시 보낼 때도 같은 값을 쓴다
+  useEffect(() => {
+    setValue("clientToken", crypto.randomUUID())
+  }, [setValue])
+
   const text = (key: string) => content[`contact.${key}`] ?? ""
 
   function showFailure(message?: string) {
@@ -104,21 +104,20 @@ export function InquiryForm({
   }
 
   async function onValid() {
+    // 이전 실패 알림이 완료 화면에 남지 않게 닫는다
+    toast.dismiss()
     try {
       // 서버가 같은 스키마로 다시 검증할 수 있도록 변환 전 값을 보낸다
       const result = await submitInquiry(getValues())
 
-      if (result.ok) {
-        // 이전 실패 알림이 완료 화면에 남지 않게 닫는다
-        toast.dismiss()
-        setIsRedirecting(true)
-        router.push("/contact/complete")
-        return
-      }
+      // 성공하면 서버가 완료 페이지로 리디렉션한다
+      if (result.ok) return
 
       if (result.fieldErrors) applyFieldErrors(result.fieldErrors)
       showFailure(result.message)
-    } catch {
+    } catch (error) {
+      // 리디렉션 신호는 실패로 처리하지 않는다
+      unstable_rethrow(error)
       showFailure()
     }
   }
@@ -418,7 +417,7 @@ export function InquiryForm({
 
       <LoadingButton
         type="submit"
-        loading={isSubmitting || isRedirecting}
+        loading={isSubmitting}
         className="h-12 w-full rounded-full bg-atelier-accent text-base font-bold text-atelier-accent-fg hover:bg-atelier-accent/90"
       >
         {text("form.submit")}

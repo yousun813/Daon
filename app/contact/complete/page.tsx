@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { cookies } from "next/headers"
+import { redirect } from "next/navigation"
 import { CircleCheck } from "lucide-react"
 import {
   PRIMARY_ACTION_CLASS,
@@ -8,6 +10,7 @@ import {
 } from "@/components/common/status-screen"
 import { Button } from "@/components/ui/button"
 import { getSiteContent } from "@/lib/data"
+import { INQUIRY_COOKIE_NAME } from "@/lib/inquiry/types"
 
 export const metadata: Metadata = {
   title: "문의 접수 완료",
@@ -15,6 +18,10 @@ export const metadata: Metadata = {
 }
 
 export default async function ContactCompletePage() {
+  // 접수 직후가 아니면 문의 화면으로 보낸다
+  const cookieStore = await cookies()
+  if (!cookieStore.has(INQUIRY_COOKIE_NAME)) redirect("/contact")
+
   const content = await getSiteContent("contact")
 
   return (
