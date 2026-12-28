@@ -13,9 +13,8 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "제작 문의", href: "/contact", highlight: true },
 ]
 
-// 푸터는 헤더 메뉴에 개인정보처리방침을 더해 표시
+// 푸터에는 연락처와 개인정보처리방침만 표시
 export const FOOTER_ITEMS: NavItem[] = [
-  ...NAV_ITEMS,
   { label: "개인정보처리방침", href: "/privacy" },
 ]
 
