@@ -86,7 +86,7 @@
 | Phase | 내용 | Task | 상태 |
 | --- | --- | --- | --- |
 | Phase 1 | 애플리케이션 골격 구축 | 001 ~ 002 | 완료 |
-| Phase 2 | 공개 화면 UI 일괄 완성 (더미 데이터) | 003 ~ 008 (003-1, 003-2 포함) | 진행 중 (003 완료) |
+| Phase 2 | 공개 화면 UI 일괄 완성 (더미 데이터) | 003 ~ 008 (003-1, 003-2 포함) | 진행 중 (003, 003-1 완료) |
 | Phase 3 | 핵심 기능 구현 (DB, 문의 처리, SEO, 배포) | 009 ~ 014 | 대기 (Task 011은 Phase 2와 병렬 가능) |
 | Phase 4 | 관리자 페이지 | 015 ~ 019 | 대기 |
 | Phase 5 | 선택 기능 (백로그) | 020 | 대기 |
@@ -173,12 +173,12 @@
     - 새 색상이 필요하면 `app/globals.css`에 `atelier-*` 토큰으로 추가
   - **완료 기준**: 컴포넌트가 다크모드/360px 모바일에서 깨지지 않음, 순환 참조 없음, 이후 페이지 Task에서 재사용 가능
 
-- **Task 003-1: 에러 및 확인 공통 팝업 구현**
+- ✅ **Task 003-1: 에러 및 확인 공통 팝업 구현** - 완료 (`tasks/003-1-common-dialog.md`)
   - **목표**: 오류 안내와 실행 전 확인에 쓰는 팝업을 공통 컴포넌트로 한 번만 만든다. 완료·안내 메시지는 팝업을 만들지 않고 `sonner` 토스트로 표시한다.
   - **관련 기능**: 공통 UI (첫 사용처는 F013, F014의 삭제 확인)
   - **의존성**: 없음
   - **세부 작업**
-    - shadcn `alert-dialog` 설치 (현재 미설치, `radix-ui` 패키지는 설치됨). 응답이 필요한 팝업이므로 기존 `components/ui/dialog.tsx` 대신 `AlertDialog` 사용
+    - shadcn `alert-dialog` 설치. 응답이 필요한 팝업이므로 기존 `components/ui/dialog.tsx` 대신 `AlertDialog` 사용
     - `components/common/confirm-dialog.tsx`: `ConfirmDialog` — 제목, 설명, 확인/취소 버튼 문구, 삭제 등 위험 동작용 강조 스타일, 비동기 처리 중 버튼 비활성화와 닫힘 방지
     - `components/common/error-dialog.tsx`: `ErrorDialog` — 제목, 오류 메시지, "확인" 버튼 하나, 선택적 "다시 시도" 버튼
     - 열림 상태는 `open`/`onOpenChange` props로 제어 (전역 상태 없음, Zustand 도입하지 않음)

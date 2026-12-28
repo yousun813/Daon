@@ -667,6 +667,36 @@ export function useCart() {
 }
 ```
 
+## 🔔 알림 표시 기준
+
+| 상황 | 표시 방법 |
+| --- | --- |
+| 완료·안내 | `sonner` 토스트 (`toast.success`, `toast.info`) |
+| 입력 오류 | 필드 메시지 |
+| 문의 폼 제출 실패 | `sonner` 토스트 (PRD 7장) |
+| 사용자가 확인해야 진행되는 오류 | `ErrorDialog` |
+| 실행 전 확인(삭제 등) | `ConfirmDialog` |
+| 페이지 렌더링 오류 | `app/error.tsx` |
+
+완료 안내용 팝업은 만들지 않습니다. 두 팝업은 `open`/`onOpenChange`로 제어합니다.
+
+```tsx
+<ConfirmDialog
+  open={open}
+  onOpenChange={setOpen}
+  title="작품을 삭제할까요?"
+  destructive
+  confirmLabel="삭제"
+  // 실패하면 throw 해야 팝업이 유지됩니다.
+  onConfirm={async () => {
+    const result = await deleteWork(id)
+    if (!result.ok) throw new Error(result.message)
+    toast.success("삭제했습니다")
+  }}
+  onError={() => toast.error("삭제하지 못했습니다")}
+/>
+```
+
 ## 🚫 안티패턴 및 금지사항
 
 ### ❌ 피해야 할 패턴
