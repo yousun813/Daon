@@ -1,14 +1,20 @@
 import type { ContentPage } from "@/lib/enums"
-import { MOCK_SITE_CONTENTS } from "@/lib/mock/site-content"
+import { createPublicClient } from "@/lib/supabase/public"
 import type { SiteContent } from "@/types"
 
 export type SiteContentMap = Partial<Record<SiteContent["key"], string>>
 
+const CACHE = { tags: ["site-content"], revalidate: 3600 }
+
 // 페이지의 문구를 `key → value` 객체로 반환한다
 export async function getSiteContent(page: ContentPage): Promise<SiteContentMap> {
-  return Object.fromEntries(
-    MOCK_SITE_CONTENTS.filter((content) => content.page === page).map(
-      (content) => [content.key, content.value],
-    ),
-  )
+  const { data, error } = await createPublicClient(CACHE)
+    .from("site_content")
+    .select("key, value")
+    .eq("page", page)
+  if (error) {
+    throw new Error(`문구(${page})를 읽지 못했습니다`, { cause: error })
+  }
+
+  return Object.fromEntries(data.map(({ key, value }) => [key, value]))
 }

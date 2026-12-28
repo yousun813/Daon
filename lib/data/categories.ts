@@ -1,11 +1,22 @@
-import { MOCK_CATEGORIES } from "@/lib/mock/categories"
+import { toCategory } from "@/lib/data/mappers"
+import { createPublicClient } from "@/lib/supabase/public"
 import type { Category } from "@/types"
+
+const CACHE = { tags: ["categories"], revalidate: 600 }
 
 // 공개 카테고리를 정렬 순서대로 반환한다
 export async function getCategories(): Promise<Category[]> {
-  return MOCK_CATEGORIES.filter((category) => category.isPublished).sort(
-    (a, b) => a.sortOrder - b.sortOrder,
-  )
+  const { data, error } = await createPublicClient(CACHE)
+    .from("category")
+    .select("*")
+    .eq("is_published", true)
+    .order("sort_order")
+    .order("slug")
+  if (error) {
+    throw new Error("카테고리를 읽지 못했습니다", { cause: error })
+  }
+
+  return data.map(toCategory)
 }
 
 // 없거나 비공개면 null
