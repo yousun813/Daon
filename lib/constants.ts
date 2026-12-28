@@ -6,6 +6,14 @@ export const SITE_CONFIG: SiteConfig = {
   url: "https://example.com",
 }
 
+// 데이터를 읽지 못할 때도 보여줄 연락처 (임시 값)
+export const CONTACT_FALLBACK = {
+  email: "hello@example.com",
+  phone: "010-0000-0000",
+  instagram: "인스타그램 준비 중",
+  address: "공방 위치 준비 중",
+}
+
 export const NAV_ITEMS: NavItem[] = [
   { label: "회사소개", href: "/about" },
   { label: "상품소개", href: "/works" },

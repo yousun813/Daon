@@ -1,10 +1,15 @@
 import Link from "next/link"
-import { FOOTER_ITEMS } from "@/lib/constants"
+import { CONTACT_FALLBACK, FOOTER_ITEMS } from "@/lib/constants"
 import { getSiteContent } from "@/lib/data"
 
 export async function Footer() {
-  const content = await getSiteContent("footer")
-  const email = content["footer.contact.email"] ?? ""
+  // 푸터는 루트 레이아웃에 있어 error.tsx가 오류를 잡지 못하므로 여기서 상수로 대체한다
+  const content: Partial<Awaited<ReturnType<typeof getSiteContent>>> =
+    await getSiteContent("footer").catch((error: unknown) => {
+      console.error("푸터 문구를 읽지 못했습니다.", error)
+      return {}
+    })
+  const email = content["footer.contact.email"] ?? CONTACT_FALLBACK.email
 
   return (
     <footer className="w-full border-t border-atelier-ink/10 bg-atelier-paper px-6 py-8 md:px-10">
@@ -14,9 +19,13 @@ export async function Footer() {
             {email}
           </a>
           <span aria-hidden="true">·</span>
-          <span>{content["footer.contact.instagram"] ?? ""}</span>
+          <span>
+            {content["footer.contact.instagram"] ?? CONTACT_FALLBACK.instagram}
+          </span>
           <span aria-hidden="true">·</span>
-          <span>{content["footer.contact.address"] ?? ""}</span>
+          <span>
+            {content["footer.contact.address"] ?? CONTACT_FALLBACK.address}
+          </span>
         </p>
         <nav className="flex gap-4">
           {FOOTER_ITEMS.map((item) => (
