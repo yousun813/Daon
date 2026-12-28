@@ -1,8 +1,8 @@
 import type { NavItem, SiteConfig } from "@/types"
 
 export const SITE_CONFIG: SiteConfig = {
-  name: "토이팜",
-  description: "작은 손끝에서 시작되는 특별한 인형을 만나보세요. 토이팜",
+  name: "토이가든",
+  description: "작은 손끝에서 시작되는 특별한 인형을 만나보세요. 토이가든",
   url: "https://example.com",
 }
 

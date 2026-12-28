@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 프로젝트 개요
 
-**토이팜** — 인형 제작 사업의 포트폴리오 사이트입니다. Next.js 16 App Router 기반이며 Vercel에 배포합니다.
+**토이가든** — 인형 제작 사업의 포트폴리오 사이트입니다. Next.js 16 App Router 기반이며 Vercel에 배포합니다.
 
 사이트의 목적과 필요 기능:
 

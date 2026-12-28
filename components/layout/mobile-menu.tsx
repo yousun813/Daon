@@ -27,7 +27,7 @@ export function MobileMenu({ items }: MobileMenuProps) {
       </SheetTrigger>
       <SheetContent side="left" className="w-[240px]">
         <SheetHeader>
-          <SheetTitle className="font-display text-2xl">토이팜</SheetTitle>
+          <SheetTitle className="font-display text-2xl">토이가든</SheetTitle>
         </SheetHeader>
         <nav className="flex flex-col gap-4 mt-8">
           {items.map((item) => (
