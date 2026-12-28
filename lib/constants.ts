@@ -19,8 +19,10 @@ export const FOOTER_ITEMS: NavItem[] = [
 ]
 
 export const STUDIO_CATEGORIES = [
-  { key: "bear", label: "봉제인형" },
-  { key: "rabbit", label: "캐릭터 인형" },
-  { key: "star", label: "대형 조형물" },
+  { key: "bear", label: "솜깅이형 소형 인형" },
+  { key: "plush", label: "나만의 봉제인형" },
+  { key: "rabbit", label: "브랜드 캐릭터 인형" },
+  { key: "star", label: "전시용 대형 조형인형" },
   { key: "flag", label: "막대 인형" },
+  { key: "special", label: "기타 특수 인형" },
 ] as const

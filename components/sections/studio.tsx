@@ -33,7 +33,7 @@ export async function StudioSection() {
             </p>
           </div>
 
-          <ul className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+          <ul className="grid grid-cols-3 gap-4 md:gap-2 lg:grid-cols-6">
             {categories.map((category) => (
               <StudioCategoryItem key={category.id} category={category} />
             ))}

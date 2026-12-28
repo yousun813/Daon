@@ -1,7 +1,9 @@
 import {
   BearIcon,
   FlagIcon,
+  HeartIcon,
   RabbitIcon,
+  SparkleIcon,
   StarIcon,
 } from "@/components/illustrations/category-icons"
 import { cn } from "@/lib/utils"
@@ -11,6 +13,8 @@ const ICONS: Record<string, typeof BearIcon> = {
   rabbit: RabbitIcon,
   star: StarIcon,
   flag: FlagIcon,
+  plush: HeartIcon,
+  special: SparkleIcon,
 }
 
 interface CategoryIllustrationProps {
