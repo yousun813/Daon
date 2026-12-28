@@ -10,7 +10,7 @@ import {
 // 부모 높이에 맞춰 일러스트 크기가 조절되도록 높이 기준(%)으로 배치한다
 export function HeroScene() {
   return (
-    <div className="relative mx-auto mt-4 h-[360px] w-full max-w-[560px] sm:h-[430px] md:mt-0 md:h-full md:max-w-none">
+    <div className="relative mx-auto mt-4 h-[360px] w-full max-w-[560px] sm:h-[430px] md:mt-0 md:h-full md:max-h-[420px] md:max-w-none lg:max-h-[600px] xl:max-h-none">
       {/* 은은한 빛 번짐 */}
       <div className="absolute inset-x-6 top-4 bottom-8 rounded-full bg-white/30 blur-3xl" />
 

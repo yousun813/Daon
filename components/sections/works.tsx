@@ -1,56 +1,48 @@
-import { DollIllustration } from "@/components/illustrations/doll"
-import { BunnyIllustration } from "@/components/illustrations/bunny"
-import {
-  BearIcon,
-  FlagIcon,
-  StarIcon,
-} from "@/components/illustrations/category-icons"
-import { ImagePanel } from "@/components/common/image-panel"
-import { WorkCard } from "@/components/sections/work-card"
+import Link from "next/link"
+import { ArrowRight } from "lucide-react"
+import { CardGrid } from "@/components/common/card-grid"
+import { EmptyState } from "@/components/common/empty-state"
+import { WorkCard } from "@/components/common/work-card"
+import { getFeaturedWorks, getSiteContent } from "@/lib/data"
 
-// "무엇을 만드나요" 섹션 (모든 사진 칸은 1:1 비율)
-export function WorksSection() {
+// 대표 작품 섹션
+export async function WorksSection() {
+  const [content, works] = await Promise.all([
+    getSiteContent("home"),
+    getFeaturedWorks(),
+  ])
+
   return (
     <section id="portfolio" className="px-6 pt-10 md:px-16 md:pt-14">
-      <h2 className="text-2xl text-atelier-ink md:text-3xl">무엇을 만드나요</h2>
-
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {/* 봉제인형 (2칸 차지) */}
-        <article className="flex flex-col rounded-[2rem] bg-atelier-wave p-4 sm:col-span-2 md:p-5">
-          <h3 className="text-xl text-atelier-ink md:text-2xl">봉제인형</h3>
-          <p className="mt-2 text-xs text-atelier-ink md:text-sm">
-            사람 형태의 솜인형, 소형 인형부터 브랜드·기업 캐릭터 인형까지
-          </p>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <ImagePanel label="솜인형" className="aspect-square">
-              <DollIllustration className="h-[130px] w-auto sm:h-[220px] lg:h-[200px]" />
-            </ImagePanel>
-            <ImagePanel label="캐릭터" className="aspect-square">
-              <BunnyIllustration className="h-[130px] w-auto sm:h-[220px] lg:h-[200px]" />
-            </ImagePanel>
-          </div>
-        </article>
-
-        <WorkCard
-          className="bg-atelier-mint"
-          imageLabel="대형 조형"
-          title="전시용 대형 조형인형"
-          description="스펀지 소재"
-          image={
-            <div className="flex items-end gap-2">
-              <BearIcon className="size-20 md:size-24" />
-              <StarIcon className="mb-1 size-10 md:size-12" />
-            </div>
-          }
-        />
-        <WorkCard
-          className="bg-atelier-sky"
-          imageLabel="특수 인형"
-          title="막대 인형 · 특수 인형"
-          description="목적에 맞춘 구조 설계"
-          image={<FlagIcon className="size-20 md:size-24" />}
-        />
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-2xl break-keep text-atelier-ink md:text-3xl">
+          {content["home.works.title"] ?? ""}
+        </h2>
+        <Link
+          href="/works"
+          className="flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-sm text-atelier-ink underline-offset-4 outline-hidden hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+        >
+          {content["home.works.more"] ?? ""}
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
       </div>
+
+      {works.length > 0 ? (
+        <CardGrid className="mt-4">
+          {works.map((work) => (
+            <WorkCard
+              key={work.id}
+              work={work}
+              categorySlug={work.category.slug}
+            />
+          ))}
+        </CardGrid>
+      ) : (
+        <EmptyState
+          title={content["home.works.empty"] ?? ""}
+          className="mt-4"
+        />
+      )}
     </section>
   )
 }
