@@ -217,6 +217,8 @@ export async function updateProduct(id: string, data: ProductData) {
 ```
 
 > 💡 **Cache Components**: `next.config.ts`에 `cacheComponents: true`를 켜면 `"use cache"` 지시어 기반의 명시적 캐싱 모델로 전환됩니다. 켜면 Suspense 밖의 비캐시 데이터 접근이 빌드 에러가 될 수 있으므로, 이 프로젝트처럼 정적 마케팅 페이지 위주라면 필요할 때만 도입하세요.
+>
+> 이 프로젝트는 켜지 않습니다. Supabase 조회는 `lib/supabase/public.ts`에서 `fetch`의 `next: { tags, revalidate }`를 지정해 캐시합니다.
 
 ### Turbopack 및 빌드 설정
 

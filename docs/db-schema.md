@@ -116,6 +116,8 @@ PRD 8장 데이터 모델을 Supabase(PostgreSQL)로 옮긴 스키마 설명입�
 
 `types/database.ts`는 `npx supabase gen types typescript --local --schema public`으로 생성합니다(직접 고치지 않습니다). 스키마를 바꾸면 다시 생성합니다.
 
+이미지 컬럼(`category.image_url`, `work.images`)은 공개 버킷 `images` 안의 상대 경로이며, `lib/data/image.ts`의 `getImageUrl()`이 공개 URL로 바꿉니다.
+
 모든 테이블에서 컬럼 이름은 snake_case이고, `createdAt`/`updatedAt`은 양쪽 모두 `string`입니다. null 허용 여부는 도메인 타입과 같습니다. 아래는 `lib/data/`에서 변환할 때(Task 010, 012) 좁혀야 하는 차이입니다.
 
 | 테이블 | 생성 타입 | 도메인 타입 | 비고 |

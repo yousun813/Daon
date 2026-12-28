@@ -15,7 +15,7 @@ Next.js App Router 프로젝트는 Vercel이 자동으로 감지해 빌드/라�
 
 ## 3. 환경변수
 
-Supabase용 변수 4개를 사용합니다(이름은 `.env.example`). Production에는 운영 프로젝트(`TOYGARDEN`) 값을 등록했습니다. Preview 환경은 사용하지 않아 등록하지 않았습니다. 개발은 로컬 Supabase를 사용합니다. `NEXT_PUBLIC_` 두 값은 Config, 나머지는 Secret 타입으로 등록합니다. 화면이 DB를 읽는 것은 Task 010부터입니다.
+Supabase용 변수 4개를 사용합니다(이름은 `.env.example`). Supabase 프로젝트는 `TOYGARDEN` 하나이며 개발/운영을 분리하지 않습니다. Production에 값을 등록했고, Preview 환경은 사용하지 않아 등록하지 않았습니다. `NEXT_PUBLIC_` 두 값은 Config, 나머지는 Secret 타입으로 등록합니다. 빌드할 때 DB를 읽으므로 변수가 없는 환경에서는 빌드가 실패합니다.
 
 | 변수 | 노출 |
 | --- | --- |
