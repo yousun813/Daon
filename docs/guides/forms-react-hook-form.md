@@ -2,15 +2,15 @@
 
 이 문서는 Next.js 16 / React 19.2에서 React Hook Form + Zod + Server Actions를 활용한 최적의 폼 처리 패턴을 제공합니다.
 
-> ⚠️ **현재 설치 상태**: `package.json`에는 `zod@^3.22.4`만 설치되어 있고 `react-hook-form`, `@hookform/resolvers`는 **아직 설치되지 않았습니다.** 폼 기능을 구현할 때 아래 설치 명령을 먼저 실행하세요. 이 문서의 스키마 예시는 Zod 3 API(`z.string().email()`, `error.flatten()`) 기준이라 현재 설치 버전에서 그대로 동작합니다. Zod 4로 올릴 경우 `error.flatten()`은 `z.flattenError(error)`로 대체하세요. 스키마는 `lib/validators.ts`에 모으며, 양이 많아지면 `lib/schemas/`로 분리합니다.
+> **현재 설치 상태**: `zod@^3`, `react-hook-form@^7`, `@hookform/resolvers@^5`가 설치되어 있습니다. 실제 구현 예시는 `components/contact/inquiry-form.tsx`와 `lib/validators.ts`를 참고하세요. 이 문서의 스키마 예시는 Zod 3 API(`z.string().email()`, `error.flatten()`) 기준입니다. Zod 4로 올릴 경우 `error.flatten()`은 `z.flattenError(error)`로 대체하세요. 스키마는 `lib/validators.ts`에 모으며, 양이 많아지면 `lib/schemas/`로 분리합니다.
 
 ## 🚀 기본 설정 및 셋업
 
 ### 패키지 설치
 
 ```bash
-# 폼 구현 시 설치 (zod는 이미 설치됨)
-npm install react-hook-form @hookform/resolvers
+# 설치 완료 (참고용). resolvers는 5.x를 유지한다
+npm install react-hook-form @hookform/resolvers@^5
 
 # 고급 기능을 위한 추가 패키지 (선택적)
 npm install use-debounce react-error-boundary

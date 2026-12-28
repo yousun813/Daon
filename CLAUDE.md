@@ -36,9 +36,9 @@ npx tsc --noEmit  # 타입 체크 (별도 스크립트 없음)
 | 언어 | TypeScript 5 | 경로 별칭 `@/*` = 프로젝트 루트 |
 | 스타일 | Tailwind CSS v4 | `tailwind.config` 없음, `app/globals.css`에서 설정 (oklch 변수) |
 | 컴포넌트 | shadcn/ui (`radix-nova`) + `radix-ui` 통합 패키지 | `components.json` 참고 |
-| 검증 | Zod 3 | `@hookform/resolvers` 도입 시 Zod 3/4 모두 지원 |
+| 폼/검증 | React Hook Form 7 + Zod 3 | `@hookform/resolvers` 5, 문의 스키마는 `lib/validators.ts` |
 | 기타 | next-themes, sonner, lucide-react, date-fns | |
-| 미설치(필요 시 도입) | Zustand, React Hook Form + @hookform/resolvers | 도입 시 이 표 갱신 |
+| 미설치(필요 시 도입) | Zustand | 도입 시 이 표 갱신 |
 
 스택/버전이 바뀌면 `docs/guides/`와 `.claude/agents/` 문서도 함께 갱신합니다.
 
@@ -58,7 +58,7 @@ npx tsc --noEmit  # 타입 체크 (별도 스크립트 없음)
 
 ### 라우트 구조
 
-`/`, `/about`, `/works`, `/works/[category]`, `/works/[category]/[slug]`, `/process`, `/faq`, `/contact`, `/contact/complete`, `/privacy`와 `app/not-found.tsx`, `app/error.tsx`로 구성합니다. 상품소개 3단 화면(`/works` 이하)은 `lib/data/` 기반으로 구현되어 있으며 상품 동적 라우트는 `generateStaticParams`로 정적 생성합니다. 제작과정(`/process`), FAQ(`/faq`), 개인정보처리방침(`/privacy`)도 `lib/data/` 문구로 구현되어 있습니다. 문의(`/contact`, `/contact/complete`) 페이지는 현재 `components/common/page-placeholder.tsx`를 쓰는 자리표시입니다. `<main>`은 `app/layout.tsx`에만 두고, 페이지 `metadata.title`은 루트의 `%s | 토이가든` 템플릿을 따릅니다. 진행 순서는 `docs/ROADMAP.md`, 작업 문서는 `tasks/`를 참고합니다.
+`/`, `/about`, `/works`, `/works/[category]`, `/works/[category]/[slug]`, `/process`, `/faq`, `/contact`, `/contact/complete`, `/privacy`와 `app/not-found.tsx`, `app/error.tsx`로 구성합니다. 상품소개 3단 화면(`/works` 이하)은 `lib/data/` 기반으로 구현되어 있으며 상품 동적 라우트는 `generateStaticParams`로 정적 생성합니다. 제작과정(`/process`), FAQ(`/faq`), 개인정보처리방침(`/privacy`)도 `lib/data/` 문구로 구현되어 있습니다. 문의(`/contact`, `/contact/complete`)는 `components/contact/`의 폼과 더미 제출(`lib/inquiry/submit-inquiry.ts`)로 구현되어 있습니다. `/contact`는 `?type=`, `?work=` 쿼리를 읽는 동적 라우트입니다. `<main>`은 `app/layout.tsx`에만 두고, 페이지 `metadata.title`은 루트의 `%s | 토이가든` 템플릿을 따릅니다. 진행 순서는 `docs/ROADMAP.md`, 작업 문서는 `tasks/`를 참고합니다.
 
 ### 일러스트와 이미지 자리
 
@@ -78,7 +78,10 @@ npx tsc --noEmit  # 타입 체크 (별도 스크립트 없음)
 
 ### 문의 페이지
 
-- `app/contact/page.tsx`는 현재 "제작 문의" 자리표시입니다. 제작 문의 폼으로 구현하며, `docs/guides/forms-react-hook-form.md`를 따르고 스키마는 `lib/validators.ts`(현재 `emailSchema`, `phoneSchema`만 있음)에 추가합니다.
+- 폼 검증 스키마(`inquirySchema`)는 `lib/validators.ts`에 있는 순수 스키마입니다. 서버 처리(Task 012)에서도 같은 스키마로 변환 전 입력값을 다시 검증합니다.
+- 제출은 현재 더미(`submitInquiry`)이며 `{ ok, fieldErrors?, message? }` 계약을 Server Action에서도 유지합니다. 연락처가 `fail@example.com`이면 실패 흐름을 확인할 수 있습니다.
+- 참고 사진은 선택 UI만 있고 전송·저장하지 않습니다.
+- shadcn이 새로 생성하는 컴포넌트의 `data-checked:` 같은 variant는 이 프로젝트 CSS에서 Radix의 `data-state`와 맞지 않으므로 `data-[state=checked]:`로 바꿔 씁니다.
 
 ## 개발 가이드라인
 

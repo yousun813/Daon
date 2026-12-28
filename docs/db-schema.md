@@ -77,10 +77,13 @@ PRD 8장 데이터 모델을 Supabase(PostgreSQL)로 옮기기 위한 초안입�
 | --- | --- | --- |
 | customerType | customer_type | text not null, check (`personal`/`business`) |
 | name | name | text not null |
-| phone | phone | text not null |
-| email | email | text not null |
-| companyName | company_name | text null |
-| quantity | quantity | integer null |
+| phone | phone | text null, check (`phone`, `email` 중 하나는 필수) |
+| email | email | text null |
+| companyName | company_name | text null (기업 문의는 필수, 앱에서 검증) |
+| department | department | text null |
+| categoryId | category_id | uuid null references `category(id)` on delete set null |
+| desiredSize | desired_size | text null |
+| quantity | quantity | text null |
 | budget | budget | text null |
 | purpose | purpose | text null, check (`promo`/`exhibition`/`goods`/`etc`) |
 | inquiryType | inquiry_type | text not null, check (`custom_order`/`quote`/`consult`/`etc`) |
@@ -98,7 +101,11 @@ PRD 8장 데이터 모델을 Supabase(PostgreSQL)로 옮기기 위한 초안입�
 
 ## 8장에서 확정한 세부 사항
 
-- `budget`은 8장에 `string / number`로 적혀 있으나, 예산 "범위" 선택값이므로 `text`(문자열)로 정합니다.
+- `budget`은 8장에 `string / number`로 적혀 있으나, 문의 폼에서 한 줄 자유 입력을 받으므로 `text`로 정합니다.
+- `quantity`는 8장의 숫자와 달리 "예: 1개, 100개" 같은 자유 입력이라 `text`로 정합니다.
+- 연락처와 이메일은 폼에서 한 칸으로 받으므로 `phone`, `email`은 각각 null을 허용합니다.
+- `department`(부서·직함), `category_id`(제작 분야), `desired_size`(희망 크기)는 Task 007 폼에 맞춰 추가했습니다.
+- 참고 사진은 아직 저장하지 않으므로 컬럼이 없습니다.
 - `category` 삭제 시 소속 작품 처리 방식은 8장에 없습니다. 기본값(삭제 거부)으로 두고 Task 017에서 결정합니다.
 
 ## RLS
