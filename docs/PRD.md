@@ -298,7 +298,7 @@
 
 ### 7-7. Server Action 계약
 
-- 반환 타입: `{ ok: true } | { ok: false, fieldErrors?: Record<string, string[]>, message?: string }`
+- 반환 타입: `{ ok: true } | { ok: false, fieldErrors?: Record<string, string>, message?: string }`
 - 성공 시: 단기 HttpOnly 쿠키(예: 수 분 유효) 설정 후 `redirect('/contact/complete')`. 완료 페이지는 쿠키가 없으면 `/contact`로 리디렉션.
 - 서버 측 중복 방지: `clientToken`(UUID, unique) 충돌 시 이미 처리된 요청으로 간주해 성공 응답.
 - 클라이언트는 `ok: false`일 때 `fieldErrors`를 폼 필드에 매핑, `message`는 `sonner` 토스트로 표시.
