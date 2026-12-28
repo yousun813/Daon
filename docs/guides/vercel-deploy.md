@@ -19,6 +19,7 @@ Supabase용 변수 4개와 이메일용 변수를 사용합니다(이름은 `.en
 
 | 변수 | 노출 |
 | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` (선택) | 공개. 도메인 확정 후 등록 |
 | `NEXT_PUBLIC_SUPABASE_URL` | 공개 |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 공개 |
 | `SUPABASE_SECRET_KEY` | 서버 전용 (Sensitive) |
@@ -28,6 +29,8 @@ Supabase용 변수 4개와 이메일용 변수를 사용합니다(이름은 `.en
 | `INQUIRY_FROM_EMAIL` (선택) | 서버 전용. 도메인 인증 후 등록 |
 
 `RESEND_API_KEY`와 `INQUIRY_TO_EMAIL`은 Production에 등록했습니다(Task 011).
+
+`NEXT_PUBLIC_SITE_URL`은 canonical, OG 태그, sitemap, robots의 기준 주소입니다. 비우면 Vercel 운영 도메인(`VERCEL_PROJECT_PRODUCTION_URL`)을 씁니다. 도메인이 확정되면 `https://도메인` 형식으로 등록하고 다시 배포합니다.
 
 환경변수를 추가할 때는 다음 규칙을 따릅니다.
 
