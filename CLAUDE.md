@@ -27,6 +27,7 @@ npx supabase start        # 로컬 DB (Docker 필요, 포트 553xx)
 npx supabase db reset     # 마이그레이션 + 시드 재적용
 npm run db:seed:generate  # lib/mock → supabase/seed.sql
 npm run db:verify         # 권한·시드 검증 (.env.local 대상)
+npm run email:test        # 문의 알림 메일 발송 확인 (실제 메일 2통 발송)
 ```
 
 테스트 러너는 설치되어 있지 않습니다. `--turbopack` 플래그는 붙이지 않습니다.
@@ -42,6 +43,7 @@ npm run db:verify         # 권한·시드 검증 (.env.local 대상)
 | 컴포넌트 | shadcn/ui (`radix-nova`) + `radix-ui` 통합 패키지 | `components.json` 참고 |
 | 폼/검증 | React Hook Form 7 + Zod 3 | `@hookform/resolvers` 5, 문의 스키마는 `lib/validators.ts` |
 | 기타 | next-themes, sonner, lucide-react, date-fns | |
+| 이메일 | Resend (`resend`) | 발송 모듈 `lib/email/` (server-only) |
 | DB | Supabase (`@supabase/supabase-js`, `server-only`, CLI `supabase`) | publishable/secret 키 사용, 환경변수는 `.env.example`, 생성 타입 `types/database.ts` |
 | 미설치(필요 시 도입) | Zustand | 도입 시 이 표 갱신 |
 
@@ -86,6 +88,7 @@ npm run db:verify         # 권한·시드 검증 (.env.local 대상)
 - 폼 검증 스키마(`inquirySchema`)는 `lib/validators.ts`에 있는 순수 스키마입니다. 서버 처리(Task 012)에서도 같은 스키마로 변환 전 입력값을 다시 검증합니다.
 - 제출은 현재 더미(`submitInquiry`)이며 `{ ok, fieldErrors?, message? }` 계약을 Server Action에서도 유지합니다. 연락처가 `fail@example.com`이면 실패 흐름을 확인할 수 있습니다.
 - 참고 사진은 선택 UI만 있고 전송·저장하지 않습니다.
+- 문의 알림 메일은 `lib/email/`의 `sendInquiryNotification`으로 보냅니다. throw하지 않고 실패 사유를 반환하며, 폼에는 아직 연결하지 않았습니다(Task 012).
 - shadcn이 새로 생성하는 컴포넌트의 `data-checked:` 같은 variant는 이 프로젝트 CSS에서 Radix의 `data-state`와 맞지 않으므로 `data-[state=checked]:`로 바꿔 씁니다.
 
 ## 개발 가이드라인

@@ -309,7 +309,7 @@
     - 잘못된 `[category]`, 카테고리-작품 불일치 URL이 404인지 확인
     - Supabase URL을 잘못된 값으로 바꾸어 오류 폴백(연락처 안내)이 표시되는지 확인
 
-- **Task 011: 이메일 발송 서비스 확정 및 검증** - Phase 2와 병렬 진행 가능
+- ✅ **Task 011: 이메일 발송 서비스 확정 및 검증** - 완료 (`tasks/011-email.md`)
   - **목표**: 문의 알림 이메일 서비스(예: Resend)를 확정하고 발송을 미리 검증한다.
   - **관련 기능**: F007
   - **의존성**: 없음
@@ -333,6 +333,8 @@
     - 처리 순서(7-4): `lib/validators.ts` 동일 스키마로 재검증 → honeypot 확인(채워지면 저장 없이 성공) → `ipHash`(솔트 해시) 기반 rate limit(10분 내 3건 초과 거부) → `Inquiry` INSERT(`email_status = 'pending'`, `privacy_consent_at`, `work_title_snapshot`) → 이메일 발송 `await` → `sent`/`failed` + `email_error` UPDATE → 성공
     - `clientToken`: 폼 로드 시 UUID 발급, unique 충돌 시 이미 처리된 요청으로 보고 성공 응답
     - 이메일 실패 시에도 DB 저장 성공이면 사용자에게 성공 응답
+    - 발송은 `lib/email/`의 `sendInquiryNotification` 사용 (throw하지 않고 `{ ok, id | error }` 반환)
+    - 문의 정보가 Resend(국외)로 전달되므로 `/privacy` 문구에 처리 위탁·국외 이전 안내가 필요한지 검토
     - 성공 시 단기 HttpOnly 쿠키 설정 후 `redirect('/contact/complete')`, 완료 페이지는 쿠키가 없으면 `/contact`로 리디렉션
     - service role 클라이언트로만 INSERT/UPDATE, 서버 전용 값 클라이언트 노출 여부 점검
   - **완료 기준**: 정상 제출 시 DB 행 생성 + 이메일 수신 + 완료 페이지 이동, 실패 시 입력값 유지와 오류 표시

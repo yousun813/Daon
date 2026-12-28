@@ -15,7 +15,7 @@ Next.js App Router 프로젝트는 Vercel이 자동으로 감지해 빌드/라�
 
 ## 3. 환경변수
 
-Supabase용 변수 4개를 사용합니다(이름은 `.env.example`). Supabase 프로젝트는 `TOYGARDEN` 하나이며 개발/운영을 분리하지 않습니다. Production에 값을 등록했고, Preview 환경은 사용하지 않아 등록하지 않았습니다. `NEXT_PUBLIC_` 두 값은 Config, 나머지는 Secret 타입으로 등록합니다. 빌드할 때 DB를 읽으므로 변수가 없는 환경에서는 빌드가 실패합니다.
+Supabase용 변수 4개와 이메일용 변수를 사용합니다(이름은 `.env.example`). Supabase 프로젝트는 `TOYGARDEN` 하나이며 개발/운영을 분리하지 않습니다. Production에 값을 등록했고, Preview 환경은 사용하지 않아 등록하지 않았습니다. `NEXT_PUBLIC_` 두 값은 Config, 나머지는 Secret 타입으로 등록합니다. 빌드할 때 DB를 읽으므로 변수가 없는 환경에서는 빌드가 실패합니다.
 
 | 변수 | 노출 |
 | --- | --- |
@@ -23,6 +23,11 @@ Supabase용 변수 4개를 사용합니다(이름은 `.env.example`). Supabase �
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 공개 |
 | `SUPABASE_SECRET_KEY` | 서버 전용 (Sensitive) |
 | `IP_HASH_SALT` | 서버 전용 (Sensitive) |
+| `RESEND_API_KEY` | 서버 전용 (Sensitive) |
+| `INQUIRY_TO_EMAIL` | 서버 전용 |
+| `INQUIRY_FROM_EMAIL` (선택) | 서버 전용. 도메인 인증 후 등록 |
+
+`RESEND_API_KEY`와 `INQUIRY_TO_EMAIL`은 Production에 등록했습니다(Task 011).
 
 환경변수를 추가할 때는 다음 규칙을 따릅니다.
 
