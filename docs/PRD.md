@@ -319,7 +319,7 @@ Supabase(PostgreSQL) 테이블로 관리한다. 시드 데이터는 임시 콘�
 |------|------|----------|
 | id | 고유 식별자 | UUID |
 | key | 문구 식별 키 (예: `home.hero.title`) | string (unique) |
-| page | 소속 페이지 (`home` / `about` / `works` / `process` / `contact` / `footer` / `privacy`). `key` 접두사에서 파생하거나 CHECK 제약으로 `key` 접두사와 일치 보장 | string |
+| page | 소속 페이지 (`home` / `about` / `works` / `process` / `faq` / `contact` / `footer` / `privacy`). `key` 접두사에서 파생하거나 CHECK 제약으로 `key` 접두사와 일치 보장 | string |
 | value | 문구 내용 | text |
 | createdAt, updatedAt | 생성/수정 시각 | timestamp |
 
@@ -378,6 +378,7 @@ Supabase(PostgreSQL) 테이블로 관리한다. 시드 데이터는 임시 콘�
 | id | 식별자 | UUID |
 | sortOrder | 순서 | number |
 | title, description | 제목/설명 | string |
+| preparation (ProcessStep) | 고객이 준비하실 것 | string |
 | duration (ProcessStep) | 소요기간 | string |
 | question, answer (Faq) | 질문/답변 | string |
 | createdAt, updatedAt | 생성/수정 시각 | timestamp |

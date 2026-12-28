@@ -11,6 +11,7 @@ export const CONTENT_PAGES = [
   "about",
   "works",
   "process",
+  "faq",
   "contact",
   "footer",
   "privacy",

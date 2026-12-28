@@ -10,7 +10,7 @@
 토이가든은 맞춤 인형 제작을 고민하는 개인 고객과 캐릭터 인형·전시 조형·홍보물 제작을 맡길 기업/단체 담당자를 위한 포트폴리오 및 제작 문의 사이트입니다. 다음 기능을 제공합니다.
 
 - **포트폴리오 탐색 (F001, F003, F004)**: 홈 → 카테고리 카드(`/works`) → 카테고리별 작품 그리드(`/works/[category]`) → 작품 상세(`/works/[category]/[slug]`)
-- **신뢰 정보 (F002, F005, F015)**: 회사소개, 제작과정(5단계 + FAQ), 개인정보처리방침
+- **신뢰 정보 (F002, F005, F015)**: 회사소개, 제작과정(5단계), FAQ, 개인정보처리방침
 - **제작 문의 (F006, F007)**: 고객 유형별(개인/기업) 문의 폼, 서버 재검증 → DB 저장 → 이메일 발송, 스팸·중복 제출 방지
 - **DB 콘텐츠 운영 (F009, F011~F014)**: Supabase에 저장한 문구/카테고리/작품을 화면에 표시하고, 마지막 단계에서 관리자 페이지로 편집
 
@@ -86,7 +86,7 @@
 | Phase | 내용 | Task | 상태 |
 | --- | --- | --- | --- |
 | Phase 1 | 애플리케이션 골격 구축 | 001 ~ 002 | 완료 |
-| Phase 2 | 공개 화면 UI 일괄 완성 (더미 데이터) | 003 ~ 008 (003-1, 003-2 포함) | 진행 중 (003, 003-1, 003-2, 004, 005 완료) |
+| Phase 2 | 공개 화면 UI 일괄 완성 (더미 데이터) | 003 ~ 008 (003-1, 003-2 포함) | 진행 중 (003, 003-1, 003-2, 004, 005, 006 완료) |
 | Phase 3 | 핵심 기능 구현 (DB, 문의 처리, SEO, 배포) | 009 ~ 014 | 대기 (Task 011은 Phase 2와 병렬 가능) |
 | Phase 4 | 관리자 페이지 | 015 ~ 019 | 대기 |
 | Phase 5 | 선택 기능 (백로그) | 020 | 대기 |
@@ -148,7 +148,7 @@
   - **세부 작업**
     - `types/`에 `SiteContent`, `Category`, `Work`, `ProcessStep`, `Faq`, `Inquiry` 도메인 타입 정의 (camelCase, 8장 필드·enum 그대로, `createdAt`/`updatedAt` 포함)
     - enum 상수 정의: `audience`(`b2c`/`b2b`/`both`), `customerType`, `purpose`, `inquiryType`, `emailStatus`, `status` 및 한국어 라벨 매핑
-    - `lib/mock/`에 더미 데이터 작성: 카테고리 4종(초기 시드 `bear`/`rabbit`/`star`/`flag`, `STUDIO_CATEGORIES` 기반), 카테고리당 작품 3~6개(비공개 샘플 1개 포함), 제작단계 5개, FAQ 5~8개, `SiteContent` 키 목록(`home.*`, `about.*`, `works.*`, `process.*`, `contact.*`, `footer.*`, `privacy.*`)
+    - `lib/mock/`에 더미 데이터 작성: 카테고리 4종(초기 시드 `bear`/`rabbit`/`star`/`flag`, `STUDIO_CATEGORIES` 기반), 카테고리당 작품 3~6개(비공개 샘플 1개 포함), 제작단계 5개, FAQ 5~8개, `SiteContent` 키 목록(`home.*`, `about.*`, `works.*`, `process.*`, `faq.*`, `contact.*`, `footer.*`, `privacy.*`)
     - `lib/data/`에 `async` 함수 구현(더미 반환): `getSiteContent(page)`, `getCategories()`, `getCategoryBySlug()`, `getWorksByCategory()`, `getFeaturedWorks()`, `getWork(categorySlug, workSlug)`, `getWorkBySlug()`, `getRelatedWorks()`, `getProcessSteps()`, `getFaqs()`
     - 노출 규칙(`isPublished`, 비공개 카테고리 제외, `(categoryId, slug)` 일치)을 더미 구현 안에서 처리
     - 이미지 상대 경로 → 표시용 URL 변환 헬퍼(`lib/data/image.ts` 등) 골격, 값이 없으면 `null` 반환
@@ -228,14 +228,14 @@
     - 두 동적 라우트에 `generateStaticParams` 작성(더미 데이터 기준, Phase 3에서 그대로 DB로 전환)
   - **완료 기준**: 3단 이동과 복귀가 모두 동작, 비공개 작품은 목록·관련 작품에 나타나지 않음, 잘못된 경로는 404
 
-- **Task 006: 제작과정 및 개인정보처리방침 페이지 UI 완성**
+- ✅ **Task 006: 제작과정 및 개인정보처리방침 페이지 UI 완성** - 완료 (`tasks/006-process-privacy.md`)
   - **목표**: 신뢰 확보용 안내 페이지를 완성한다.
   - **관련 기능**: F005, F015
   - **의존성**: Task 003
   - **세부 작업**
-    - `/process`: 5단계 타임라인(상담→디자인→샘플→제작→전달, `getProcessSteps()`), 단계별 소요기간, 모바일 세로/데스크톱 가로 배치
+    - `/process`: 5단계 세로 카드(상담→디자인과 견적→샘플 제작→본제작→검수와 전달, `getProcessSteps()`), 단계별 준비하실 것과 예상 기간, 모바일은 사진 위·`md`부터 사진 왼쪽
     - 개인/기업 구분 안내(최소 수량, 납기, 시안 횟수)
-    - FAQ 아코디언(기존 shadcn `accordion` 재사용, `getFaqs()`), 하단 CTA
+    - `/faq` 별도 페이지: FAQ 아코디언(기존 shadcn `accordion` 재사용, `getFaqs()`), 하단 CTA
     - `/privacy`: 수집 항목(이름, 연락처, 이메일, 문의 내용, IP 해시), 이용 목적, 보관기간(문의 12개월, IP 해시 30일 초기안), 파기, 문의처 — 임시 문구로 작성(Q7)
   - **완료 기준**: 모든 문구가 `lib/data/`에서 공급, 아코디언 키보드 조작 가능, 문서형 페이지 가독성 확보
 
@@ -432,12 +432,12 @@
   - **관련 기능**: F014
   - **의존성**: Task 015
   - **세부 작업**
-    - 페이지별(`home`/`about`/`works`/`process`/`contact`/`footer`/`privacy`) 문구 편집 화면
+    - 페이지별(`home`/`about`/`works`/`process`/`faq`/`contact`/`footer`/`privacy`) 문구 편집 화면
     - 제작단계(`ProcessStep`), FAQ 편집(추가/정렬/삭제, 삭제 시 Task 003-1 `ConfirmDialog`)
     - 저장 시 `site-content`, `process`, `faq` 태그 갱신
   - **완료 기준**: 문구 저장 후 해당 공개 페이지에 즉시 반영
   - **테스트 체크리스트**
-    - 홈 히어로 문구 수정 → 홈 즉시 반영, FAQ 추가 → 제작과정 페이지 반영
+    - 홈 히어로 문구 수정 → 홈 즉시 반영, FAQ 추가 → FAQ 페이지 반영
 
 - **Task 019: 관리자 기능 통합 테스트 및 배포**
   - **목표**: 관리자 기능 전체를 검증하고 운영에 반영한다.

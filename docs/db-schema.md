@@ -19,7 +19,7 @@ PRD 8장 데이터 모델을 Supabase(PostgreSQL)로 옮기기 위한 초안입�
 | 도메인 필드 | 컬럼 | 타입 / 제약 |
 | --- | --- | --- |
 | key | key | text not null unique |
-| page | page | text not null, check (`home`/`about`/`works`/`process`/`contact`/`footer`/`privacy`), check (`key` 접두사 = `page`) |
+| page | page | text not null, check (`home`/`about`/`works`/`process`/`faq`/`contact`/`footer`/`privacy`), check (`key` 접두사 = `page`) |
 | value | value | text not null |
 
 ### category (`Category`)
@@ -60,6 +60,7 @@ PRD 8장 데이터 모델을 Supabase(PostgreSQL)로 옮기기 위한 초안입�
 | sortOrder | sort_order | integer not null |
 | title | title | text not null |
 | description | description | text not null |
+| preparation | preparation | text not null |
 | duration | duration | text not null |
 
 ### faq (`Faq`)

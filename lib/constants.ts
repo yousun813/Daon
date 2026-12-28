@@ -10,6 +10,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "회사소개", href: "/about" },
   { label: "상품소개", href: "/works" },
   { label: "제작과정", href: "/process" },
+  { label: "FAQ", href: "/faq" },
   { label: "제작 문의", href: "/contact", highlight: true },
 ]
 

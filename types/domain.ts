@@ -58,6 +58,8 @@ export interface ProcessStep extends BaseEntity {
   sortOrder: number
   title: string
   description: string
+  // 고객이 해당 단계에서 준비하실 것
+  preparation: string
   duration: string
 }
 
