@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { Suspense } from "react"
 import { BackLink } from "@/components/common/back-link"
+import { WorkGridSkeleton } from "@/components/common/work-grid-skeleton"
 import { RelatedWorks } from "@/components/sections/related-works"
 import { WorkGallery } from "@/components/sections/work-gallery"
 import { WorkInfo } from "@/components/sections/work-info"
@@ -56,10 +58,12 @@ export default async function WorkPage({ params }: WorkPageProps) {
           </article>
         </div>
 
-        <RelatedWorks
-          workId={work.id}
-          title={content["works.relatedTitle"] ?? ""}
-        />
+        <Suspense fallback={<WorkGridSkeleton count={3} />}>
+          <RelatedWorks
+            workId={work.id}
+            title={content["works.relatedTitle"] ?? ""}
+          />
+        </Suspense>
       </div>
     </div>
   )
