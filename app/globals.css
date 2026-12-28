@@ -60,6 +60,7 @@
   --color-atelier-mint: var(--atelier-mint);
   --color-atelier-sky: var(--atelier-sky);
   --color-atelier-butter: var(--atelier-butter);
+  --color-atelier-skeleton: var(--atelier-skeleton);
 }
 
 :root {
@@ -109,6 +110,8 @@
   --atelier-mint: #e3eedf;
   --atelier-sky: #e1eaf5;
   --atelier-butter: #f8eed9;
+  /* 스켈레톤 조각: 글자색을 옅게 섞어 라이트/다크 배경 모두에서 보이게 한다 */
+  --atelier-skeleton: color-mix(in oklab, var(--atelier-ink) 16%, transparent);
 }
 
 .dark {
