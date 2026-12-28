@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **제작 문의**: 맞춤 제작 문의 폼 (`/contact`, React Hook Form + Zod)
 - **관리자 페이지**: 필요해질 경우에만 도입 (작품 등록/수정, 문의 확인). 도입 시 `app/admin/` 라우트 그룹 + `proxy.ts` 낙관적 검사 + 데이터 접근 계층에서 실제 권한 검증
 
-> 현재는 홈페이지 중심의 정적 마케팅 사이트입니다. DB, 인증, API는 아직 없으며 작품 데이터는 컴포넌트에 하드코딩되어 있습니다. 작품이 늘어나면 `lib/`의 데이터 모듈로 분리하는 것을 우선 고려합니다.
+> 현재는 홈페이지 중심의 정적 마케팅 사이트입니다. DB, 인증, API는 아직 없습니다. 더미 데이터는 `lib/data/` 함수로 제공하며, 홈 섹션은 아직 하드코딩 상태입니다 (Task 004에서 교체).
 
 ## 주요 명령어
 
@@ -51,6 +51,10 @@ npx tsc --noEmit  # 타입 체크 (별도 스크립트 없음)
 - 첫 화면(`HeroSection` + `StudioSection`)은 `md:h-[calc(100dvh-5rem)]` 래퍼로 감싸 데스크톱에서 스크롤 없이 꽉 차게 구성합니다. 5rem은 헤더 높이이므로 **헤더 높이를 바꾸면 이 값도 함께 수정**합니다.
 - 그 아래(`WorksSection` → `StudioStorySection` → `OrderCtaSection`)는 `bg-atelier-paper` 래퍼 안에 이어집니다.
 - 섹션 id(`#studio`, `#portfolio`, `#custom` 등)는 홈 내부 스크롤 용도입니다(예: 히어로의 `#portfolio` 버튼). 헤더/푸터 메뉴는 앵커가 아닌 페이지 경로를 사용합니다.
+
+### 데이터 계층
+
+화면은 `@/lib/data`의 `async` 함수만 호출하고 `lib/mock/`을 직접 import하지 않습니다. 노출 규칙(`isPublished`, 비공개 카테고리 제외)은 데이터 함수 안에서 처리합니다. 도메인 타입은 `types/domain.ts`, enum과 라벨은 `lib/enums.ts`, DB 매핑 초안은 `docs/db-schema.md`에 있습니다.
 
 ### 라우트 구조
 
