@@ -1,3 +1,5 @@
+export type * from "@/types/domain"
+
 export interface NavItem {
   label: string
   href: string
