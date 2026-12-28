@@ -30,7 +30,10 @@ const gowunDodum = Gowun_Dodum({
 })
 
 export const metadata: Metadata = {
-  title: SITE_CONFIG.name,
+  title: {
+    default: SITE_CONFIG.name,
+    template: `%s | ${SITE_CONFIG.name}`,
+  },
   description: SITE_CONFIG.description,
 }
 

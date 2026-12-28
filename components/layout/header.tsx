@@ -5,6 +5,9 @@ import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { MobileMenu } from "@/components/layout/mobile-menu"
 import { Button } from "@/components/ui/button"
 
+const menuItems = NAV_ITEMS.filter((item) => !item.highlight)
+const highlightItem = NAV_ITEMS.find((item) => item.highlight)
+
 export function Header() {
   return (
     <header className="relative z-20 w-full">
@@ -17,7 +20,7 @@ export function Header() {
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex">
-          {NAV_ITEMS.map((item) => (
+          {menuItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -30,16 +33,18 @@ export function Header() {
 
         <div className="flex items-center gap-1">
           <ThemeToggle />
-          <Button
-            asChild
-            variant="outline"
-            className="hidden h-10 rounded-full border-transparent bg-white/80 px-5 text-atelier-ink shadow-sm hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 sm:inline-flex"
-          >
-            <Link href="/contact">
-              문의하기
-              <Mail className="ml-1 size-4" />
-            </Link>
-          </Button>
+          {highlightItem && (
+            <Button
+              asChild
+              variant="outline"
+              className="hidden h-10 rounded-full border-transparent bg-white/80 px-5 text-atelier-ink shadow-sm hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 sm:inline-flex"
+            >
+              <Link href={highlightItem.href}>
+                {highlightItem.label}
+                <Mail className="ml-1 size-4" />
+              </Link>
+            </Button>
+          )}
           <MobileMenu items={NAV_ITEMS} />
         </div>
       </div>

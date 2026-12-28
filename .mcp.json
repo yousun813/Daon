@@ -24,7 +24,7 @@
         "C:/Users/tampl/Desktop/workspace/mcp-shrimp-task-manager/dist/index.js"
       ],
       "env": {
-        "DATA_DIR": "C:/Users/tampl/Desktop/workspace/courses/invoice-web/shrimp_data",
+        "DATA_DIR": "C:/Users/tampl/Desktop/vibe/wishdoll/shrimp_data",
         "TEMPLATES_USE": "en",
         "ENABLE_GUI": "true"
       }
