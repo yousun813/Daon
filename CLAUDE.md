@@ -50,7 +50,11 @@ npx tsc --noEmit  # 타입 체크 (별도 스크립트 없음)
 
 - 첫 화면(`HeroSection` + `StudioSection`)은 `md:h-[calc(100dvh-5rem)]` 래퍼로 감싸 데스크톱에서 스크롤 없이 꽉 차게 구성합니다. 5rem은 헤더 높이이므로 **헤더 높이를 바꾸면 이 값도 함께 수정**합니다.
 - 그 아래(`WorksSection` → `StudioStorySection` → `OrderCtaSection`)는 `bg-atelier-paper` 래퍼 안에 이어집니다.
-- 섹션 id(`#studio`, `#portfolio`, `#custom` 등)가 `lib/constants.ts`의 `NAV_ITEMS` 앵커와 연결됩니다. 섹션 id를 바꾸면 `NAV_ITEMS`도 수정합니다.
+- 섹션 id(`#studio`, `#portfolio`, `#custom` 등)는 홈 내부 스크롤 용도입니다(예: 히어로의 `#portfolio` 버튼). 헤더/푸터 메뉴는 앵커가 아닌 페이지 경로를 사용합니다.
+
+### 라우트 구조
+
+`/`, `/about`, `/works`, `/works/[category]`, `/works/[category]/[slug]`, `/process`, `/contact`, `/contact/complete`, `/privacy`와 `app/not-found.tsx`, `app/error.tsx`로 구성합니다. 홈 외의 페이지는 현재 `components/common/page-placeholder.tsx`를 쓰는 자리표시입니다. `<main>`은 `app/layout.tsx`에만 두고, 페이지 `metadata.title`은 루트의 `%s | 토이가든` 템플릿을 따릅니다. 진행 순서는 `docs/ROADMAP.md`, 작업 문서는 `tasks/`를 참고합니다.
 
 ### 일러스트와 이미지 자리
 
@@ -66,11 +70,11 @@ npx tsc --noEmit  # 타입 체크 (별도 스크립트 없음)
 
 ### 사이트 설정과 내비게이션
 
-`lib/constants.ts`가 `SITE_CONFIG`, `NAV_ITEMS`, `STUDIO_CATEGORIES`를 보관하고 타입은 `types/index.ts`에 있습니다. 헤더/푸터/모바일 메뉴가 모두 여기서 읽으므로 링크는 이 파일만 수정합니다.
+`lib/constants.ts`가 `SITE_CONFIG`, `NAV_ITEMS`, `FOOTER_ITEMS`, `STUDIO_CATEGORIES`를 보관하고 타입은 `types/index.ts`에 있습니다. 헤더/푸터/모바일 메뉴가 모두 여기서 읽으므로 링크는 이 파일만 수정합니다. `highlight: true` 항목은 헤더에서 강조 버튼으로 표시되고, `FOOTER_ITEMS`는 `NAV_ITEMS`에 개인정보처리방침을 더한 목록입니다.
 
 ### 문의 페이지
 
-- `app/contact/page.tsx`는 현재 "준비 중" 자리표시입니다. 제작 문의 폼으로 구현하며, `docs/guides/forms-react-hook-form.md`를 따르고 스키마는 `lib/validators.ts`(현재 `emailSchema`, `phoneSchema`만 있음)에 추가합니다.
+- `app/contact/page.tsx`는 현재 "제작 문의" 자리표시입니다. 제작 문의 폼으로 구현하며, `docs/guides/forms-react-hook-form.md`를 따르고 스키마는 `lib/validators.ts`(현재 `emailSchema`, `phoneSchema`만 있음)에 추가합니다.
 
 ## 개발 가이드라인
 
