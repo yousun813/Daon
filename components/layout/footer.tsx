@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { NAV_ITEMS, SITE_CONFIG } from "@/lib/constants"
+import { FOOTER_ITEMS, SITE_CONFIG } from "@/lib/constants"
 
 export function Footer() {
   const currentYear = new Date().getFullYear()
@@ -11,7 +11,7 @@ export function Footer() {
           {SITE_CONFIG.name}
         </Link>
         <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-          {NAV_ITEMS.map((item) => (
+          {FOOTER_ITEMS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
