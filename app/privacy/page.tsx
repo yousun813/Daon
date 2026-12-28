@@ -1,11 +1,13 @@
 import type { Metadata } from "next"
 import { PageHeader } from "@/components/common/page-header"
 import { getSiteContent } from "@/lib/data"
+import { createPageMetadata } from "@/lib/metadata"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "개인정보처리방침",
   description: "토이가든의 개인정보 수집과 이용에 관한 안내입니다.",
-}
+  path: "/privacy",
+})
 
 export default async function PrivacyPage() {
   const content = await getSiteContent("privacy")

@@ -4,11 +4,13 @@ import { InquiryGuide } from "@/components/contact/inquiry-guide"
 import { getCategories, getSiteContent, getWorkBySlug } from "@/lib/data"
 import { CUSTOMER_TYPES } from "@/lib/enums"
 import { getTodayDate } from "@/lib/validators"
+import { createPageMetadata } from "@/lib/metadata"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "제작 문의",
   description: "개인과 기업의 맞춤 인형 제작을 문의하세요.",
-}
+  path: "/contact",
+})
 
 interface ContactPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>

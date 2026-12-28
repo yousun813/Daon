@@ -1,9 +1,18 @@
 import type { NavItem, SiteConfig } from "@/types"
 
+// 도메인 확정 전에는 Vercel 운영 도메인을 쓴다 (서버에서만 읽는 값)
+function getSiteUrl() {
+  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  return (
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (vercelHost ? `https://${vercelHost}` : "http://localhost:3000")
+  )
+}
+
 export const SITE_CONFIG: SiteConfig = {
   name: "토이가든",
   description: "작은 손끝에서 시작되는 특별한 인형을 만나보세요. 토이가든",
-  url: "https://example.com",
+  url: getSiteUrl(),
 }
 
 // 데이터를 읽지 못할 때도 보여줄 연락처 (임시 값)

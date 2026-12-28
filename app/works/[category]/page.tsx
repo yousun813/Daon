@@ -8,16 +8,29 @@ import { CategoryWorks } from "@/components/sections/category-works"
 import {
   getCategories,
   getCategoryBySlug,
+  getImageUrl,
   getSiteContent,
 } from "@/lib/data"
-
-export const metadata: Metadata = {
-  title: "작품 목록",
-  description: "분야별 작품 목록입니다.",
-}
+import { createPageMetadata } from "@/lib/metadata"
 
 interface CategoryPageProps {
   params: Promise<{ category: string }>
+}
+
+export async function generateMetadata({
+  params,
+}: CategoryPageProps): Promise<Metadata> {
+  const { category: categorySlug } = await params
+  const category = await getCategoryBySlug(categorySlug)
+  // 404 처리는 페이지의 notFound()가 맡는다
+  if (!category) return {}
+
+  return createPageMetadata({
+    title: category.name,
+    description: category.description,
+    path: `/works/${category.slug}`,
+    image: getImageUrl(category.imageUrl),
+  })
 }
 
 export async function generateStaticParams() {

@@ -8,18 +8,37 @@ import { WorkGallery } from "@/components/sections/work-gallery"
 import { WorkInfo } from "@/components/sections/work-info"
 import {
   getCategories,
+  getImageUrl,
   getSiteContent,
   getWork,
   getWorksByCategory,
 } from "@/lib/data"
+import { createPageMetadata } from "@/lib/metadata"
 
-export const metadata: Metadata = {
-  title: "작품 상세",
-  description: "작품 상세 정보입니다.",
-}
+// 검색 결과에서 잘리지 않을 설명 길이
+const DESCRIPTION_MAX_LENGTH = 160
 
 interface WorkPageProps {
   params: Promise<{ category: string; slug: string }>
+}
+
+export async function generateMetadata({
+  params,
+}: WorkPageProps): Promise<Metadata> {
+  const { category, slug } = await params
+  const work = await getWork(category, slug)
+  // 404 처리는 페이지의 notFound()가 맡는다
+  if (!work) return {}
+
+  return createPageMetadata({
+    title: work.title,
+    description: work.description
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, DESCRIPTION_MAX_LENGTH),
+    path: `/works/${work.category.slug}/${work.slug}`,
+    image: getImageUrl(work.images[0]),
+  })
 }
 
 export async function generateStaticParams() {
