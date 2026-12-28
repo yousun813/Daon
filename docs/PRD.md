@@ -262,7 +262,7 @@
 | `Inquiry` | **정책 없음 (읽기/쓰기 모두 차단)** | 조회/수정 (관리자 판별 정책) | 공개 폼은 Server Action에서 service role로만 INSERT |
 
 - **service role 클라이언트**는 `server-only` 모듈 한 곳에서만 생성하고, `NEXT_PUBLIC_` 접두사를 절대 붙이지 않는다.
-- **공개 읽기용 클라이언트**는 쿠키(`cookies()`)를 사용하지 않는 단순 `supabase-js` 클라이언트(anon 키)로 두어 캐시를 해치지 않는다.
+- **공개 읽기용 클라이언트**는 쿠키(`cookies()`)를 사용하지 않는 단순 `supabase-js` 클라이언트(publishable 키, `anon` 역할)로 두어 캐시를 해치지 않는다.
 - 쿠키 기반 `@supabase/ssr` 클라이언트는 **관리자 단계(단계 2)에서만** 사용한다.
 
 ### 7-3. 관리자 판별 기준
@@ -395,7 +395,7 @@ Supabase(PostgreSQL) 테이블로 관리한다. 시드 데이터는 임시 콘�
 - **데이터 로딩/캐시**: 공개 페이지는 서버 컴포넌트에서 `lib/data/`를 통해 Supabase를 읽고 7-5의 캐시/재검증 정책을 따른다.
 - **오류 처리**: `not-found.tsx`/`error.tsx` 제공, Supabase 장애 시 연락처 폴백 안내(F016).
 - **환경 분리**: 개발/운영 Supabase 프로젝트를 분리하고 Vercel 환경변수(Preview/Production)를 각각 설정한다.
-- **환경변수 (서버 전용 값은 클라이언트 노출 금지)**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`(공개 읽기용), `SUPABASE_SERVICE_ROLE_KEY`(서버 전용, `NEXT_PUBLIC_` 금지), 이메일 API 키, `INQUIRY_TO_EMAIL`(문의 수신 주소, 기본 `tampler48@gmail.com`, 나중에 변경 가능), IP 해시용 솔트.
+- **환경변수 (서버 전용 값은 클라이언트 노출 금지)**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`(공개 읽기용), `SUPABASE_SECRET_KEY`(서버 전용, `service_role` 역할, `NEXT_PUBLIC_` 금지), 이메일 API 키, `INQUIRY_TO_EMAIL`(문의 수신 주소, 기본 `tampler48@gmail.com`, 나중에 변경 가능), IP 해시용 솔트.
 - **코드 규칙**: 서버 컴포넌트 기본, 폼만 `"use client"`, 순환 참조 금지, 새 색상은 `atelier-*` 토큰으로 추가, 문서/주석 한국어.
 - **배포**: Vercel.
 
@@ -450,5 +450,5 @@ Supabase(PostgreSQL) 테이블로 관리한다. 시드 데이터는 임시 콘�
 | Q8 | **개발 초기 확인 필요** | `cacheComponents` 사용 여부 | `cacheComponents` + 동적 구간 사용 시 Suspense 요구 여부를 실제 빌드로 확인한 뒤 `'use cache'` 적용 방식을 확정 |
 | Q9 | **개발 초기 확인 필요** | 응답 후 비동기 작업 | Server Action 응답 후 `after()` 비동기 작업의 보장 범위 확인. 기본안은 이메일 발송 `await` |
 | Q10 | **개발 초기 확인 필요** | 이메일 서비스 제한 | 선택할 이메일 서비스의 무료 플랜 수신/발신 제한과 도메인 인증 요건 확인 (도메인 미확정 시 테스트 발신 주소로 선검증) |
-| Q11 | **개발 초기 확인 필요** | Supabase 비활동 일시중지 | 무료 플랜 비활동 일시중지 정책을 공식 문서로 재확인하고, 헬스 쿼리/유료 플랜 중 대응 방식 결정 |
+| Q11 | **확정** (Task 009) | Supabase 비활동 일시중지 | 무료 플랜은 7일간 활동이 적으면 일시중지됨(공식 문서 확인). 운영은 Vercel Cron 헬스 쿼리(Task 014, 중지 방지가 보장되지는 않음), 개발은 필요할 때 대시보드에서 Resume. 보장이 필요하면 Pro 플랜 |
 | Q12 | 결정 | 상품 경로 | 쿼리 방식(`/works?category=`)을 폐기하고 계층형 경로(`/works`, `/works/[category]`, `/works/[category]/[slug]`)로 확정. 예약어 불필요, 작품 slug는 카테고리 내 유일, 카테고리 변경 시 URL 변경(필요 시 리다이렉트 추가). |

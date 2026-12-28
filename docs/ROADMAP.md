@@ -271,7 +271,7 @@
 
 ### Phase 3: 핵심 기능 구현
 
-- **Task 009: Supabase 프로젝트, 스키마, RLS, 시드 구축** - Phase 3 시작 시 우선순위
+- ✅ **Task 009: Supabase 프로젝트, 스키마, RLS, 시드 구축** - 완료 (`tasks/009-supabase-schema.md`, 운영은 `TOYGARDEN`, 개발은 로컬 Supabase. Vercel Preview 환경은 사용하지 않음)
   - **목표**: Phase 1의 타입/스키마 초안을 실제 Supabase 스키마로 만들고 더미 데이터를 시드로 옮긴다.
   - **관련 기능**: F009, F007(데이터 저장소)
   - **의존성**: Task 002 (UI와 독립, Phase 2와 병렬 착수 가능)
@@ -281,21 +281,21 @@
     - RLS 활성화 및 정책(7-2): 공개 문구 anon SELECT, `category`/`work`는 `is_published = true`만 anon SELECT, `inquiry`는 anon 정책 없음
     - `lib/mock/` 더미 데이터를 시드 SQL로 변환(`supabase/seed.sql`), Storage 공개 버킷 생성(이미지 상대 경로 규칙)
     - `supabase gen types`로 `types/database.ts` 생성, Phase 1 도메인 타입과 비교표 작성
-    - 환경변수 설정: `.env.local` + Vercel Preview/Production (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, IP 해시 솔트), `.env.example` 작성
+    - 환경변수 설정: `.env.local` + Vercel Preview/Production (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `IP_HASH_SALT`), `.env.example` 작성
     - (Q11) 무료 플랜 비활동 일시중지 정책을 공식 문서로 확인하고 대응 방식 결정
     - `@supabase/supabase-js`, `server-only` 설치 (context7로 최신 API 확인), `CLAUDE.md` 기술 스택 표 갱신
   - **완료 기준**: 마이그레이션 재실행 가능, anon 키로 비공개 작품/문의 조회 불가 확인, 시드 데이터가 더미 데이터와 동일
   - **테스트 체크리스트**
     - anon 클라이언트로 `inquiry` SELECT/INSERT 시 거부되는지 확인
     - anon 클라이언트로 `is_published = false` 작품이 조회되지 않는지 확인
-    - 시드 후 카테고리 4종/작품 수/문구 키 수가 더미 데이터와 일치하는지 확인
+    - 시드 후 카테고리 6종/작품 수/문구 키 수가 더미 데이터와 일치하는지 확인
 
 - **Task 010: 데이터 접근 계층 Supabase 전환 및 캐시 적용**
   - **목표**: `lib/data/` 내부만 Supabase 조회로 교체하여 화면 코드 변경 없이 DB 데이터를 표시한다.
   - **관련 기능**: F009, F001~F005, F015, F016
   - **의존성**: Task 008, Task 009
   - **세부 작업**
-    - 공개 읽기용 클라이언트: 쿠키를 쓰지 않는 단순 `supabase-js` 클라이언트(anon 키), service role 클라이언트는 `server-only` 모듈 한 곳에만 생성(`NEXT_PUBLIC_` 금지)
+    - 공개 읽기용 클라이언트: 쿠키를 쓰지 않는 단순 `supabase-js` 클라이언트(publishable 키), service role 클라이언트는 `server-only` 모듈 한 곳에만 생성(`NEXT_PUBLIC_` 금지)
     - 각 함수에 Supabase 쿼리 + DB 행 → 도메인 타입 매핑 적용, 함수 시그니처 유지
     - (Q8 확정) `cacheComponents` 사용 여부 결정 후 `'use cache'` + `cacheTag`(`site-content`, `categories`, `works`, `process`, `faq`) + `cacheLife`(문구/제작과정/FAQ 1시간, 카테고리/작품 수 분~10분) 적용 — context7로 Next.js 16 캐시 API 확인
     - `generateStaticParams` + 재검증으로 상품 경로 정적 생성 확인

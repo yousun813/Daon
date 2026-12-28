@@ -15,7 +15,14 @@ Next.js App Router 프로젝트는 Vercel이 자동으로 감지해 빌드/라�
 
 ## 3. 환경변수
 
-현재 프로젝트는 외부 API나 DB를 사용하지 않아 **필수 환경변수가 없습니다.**
+Supabase용 변수 4개를 사용합니다(이름은 `.env.example`). Production에는 운영 프로젝트(`TOYGARDEN`) 값을 등록했습니다. Preview 환경은 사용하지 않아 등록하지 않았습니다. 개발은 로컬 Supabase를 사용합니다. `NEXT_PUBLIC_` 두 값은 Config, 나머지는 Secret 타입으로 등록합니다. 화면이 DB를 읽는 것은 Task 010부터입니다.
+
+| 변수 | 노출 |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | 공개 |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 공개 |
+| `SUPABASE_SECRET_KEY` | 서버 전용 (Sensitive) |
+| `IP_HASH_SALT` | 서버 전용 (Sensitive) |
 
 환경변수를 추가할 때는 다음 규칙을 따릅니다.
 

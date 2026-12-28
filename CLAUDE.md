@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **제작 문의**: 맞춤 제작 문의 폼 (`/contact`, React Hook Form + Zod)
 - **관리자 페이지**: 필요해질 경우에만 도입 (작품 등록/수정, 문의 확인). 도입 시 `app/admin/` 라우트 그룹 + `proxy.ts` 낙관적 검사 + 데이터 접근 계층에서 실제 권한 검증
 
-> 현재는 홈페이지 중심의 정적 마케팅 사이트입니다. DB, 인증, API는 아직 없습니다. 더미 데이터는 `lib/data/` 함수로 제공하며, 홈, 회사소개, 상품소개, 제작과정, 개인정보처리방침의 문구·카드도 이 함수로 읽습니다.
+> 현재는 홈페이지 중심의 정적 마케팅 사이트입니다. Supabase 스키마와 시드(`supabase/`)는 준비되었지만 화면은 아직 DB를 읽지 않으며(Task 010), 인증과 API는 없습니다. 더미 데이터는 `lib/data/` 함수로 제공하며, 홈, 회사소개, 상품소개, 제작과정, 개인정보처리방침의 문구·카드도 이 함수로 읽습니다.
 
 ## 주요 명령어
 
@@ -22,7 +22,11 @@ npm run dev       # 개발 서버 (localhost:3000, Turbopack 기본)
 npm run build     # 프로덕션 빌드 (타입 오류도 함께 검증)
 npm run start     # 빌드 결과 실행
 npm run lint      # ESLint 9 flat config (`next lint` 아님)
-npx tsc --noEmit  # 타입 체크 (별도 스크립트 없음)
+npx tsc --noEmit  # 타입 체크
+npx supabase start        # 로컬 DB (Docker 필요, 포트 553xx)
+npx supabase db reset     # 마이그레이션 + 시드 재적용
+npm run db:seed:generate  # lib/mock → supabase/seed.sql
+npm run db:verify         # 권한·시드 검증 (.env.local 대상)
 ```
 
 테스트 러너는 설치되어 있지 않습니다. `--turbopack` 플래그는 붙이지 않습니다.
@@ -38,6 +42,7 @@ npx tsc --noEmit  # 타입 체크 (별도 스크립트 없음)
 | 컴포넌트 | shadcn/ui (`radix-nova`) + `radix-ui` 통합 패키지 | `components.json` 참고 |
 | 폼/검증 | React Hook Form 7 + Zod 3 | `@hookform/resolvers` 5, 문의 스키마는 `lib/validators.ts` |
 | 기타 | next-themes, sonner, lucide-react, date-fns | |
+| DB | Supabase (`@supabase/supabase-js`, `server-only`, CLI `supabase`) | publishable/secret 키 사용, 환경변수는 `.env.example`, 생성 타입 `types/database.ts` |
 | 미설치(필요 시 도입) | Zustand | 도입 시 이 표 갱신 |
 
 스택/버전이 바뀌면 `docs/guides/`와 `.claude/agents/` 문서도 함께 갱신합니다.
