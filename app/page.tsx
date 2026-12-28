@@ -1,8 +1,16 @@
+import type { Metadata } from "next"
 import { HeroSection } from "@/components/sections/hero"
 import { StudioSection } from "@/components/sections/studio"
 import { WorksSection } from "@/components/sections/works"
 import { StudioStorySection } from "@/components/sections/studio-story"
 import { OrderCtaSection } from "@/components/sections/order-cta"
+import { SITE_CONFIG } from "@/lib/constants"
+import { createPageMetadata } from "@/lib/metadata"
+
+export const metadata: Metadata = createPageMetadata({
+  description: SITE_CONFIG.description,
+  path: "/",
+})
 
 export default function HomePage() {
   return (

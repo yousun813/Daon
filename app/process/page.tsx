@@ -3,11 +3,13 @@ import { CtaBanner } from "@/components/common/cta-banner"
 import { ProcessGuideSection } from "@/components/sections/process-guide"
 import { ProcessStepsSection } from "@/components/sections/process-steps"
 import { getSiteContent } from "@/lib/data"
+import { createPageMetadata } from "@/lib/metadata"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "제작과정",
   description: "상담부터 전달까지 토이가든의 인형 제작 과정을 안내합니다.",
-}
+  path: "/process",
+})
 
 export default async function ProcessPage() {
   const content = await getSiteContent("process")

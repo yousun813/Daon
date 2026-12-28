@@ -4,11 +4,13 @@ import { CategoryGridSkeleton } from "@/components/common/category-grid-skeleton
 import { CtaBanner } from "@/components/common/cta-banner"
 import { CategoryList } from "@/components/sections/category-list"
 import { getSiteContent } from "@/lib/data"
+import { createPageMetadata } from "@/lib/metadata"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "상품소개",
   description: "토이가든이 제작한 인형과 조형물을 분야별로 만나보세요.",
-}
+  path: "/works",
+})
 
 export default async function WorksPage() {
   const content = await getSiteContent("works")

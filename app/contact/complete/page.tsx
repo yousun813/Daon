@@ -11,10 +11,15 @@ import {
 import { Button } from "@/components/ui/button"
 import { getSiteContent } from "@/lib/data"
 import { INQUIRY_COOKIE_NAME } from "@/lib/inquiry/types"
+import { createPageMetadata } from "@/lib/metadata"
 
 export const metadata: Metadata = {
-  title: "문의 접수 완료",
-  description: "제작 문의가 접수되었습니다.",
+  ...createPageMetadata({
+    title: "문의 접수 완료",
+    description: "제작 문의가 접수되었습니다.",
+    path: "/contact/complete",
+  }),
+  robots: { index: false },
 }
 
 export default async function ContactCompletePage() {

@@ -4,11 +4,13 @@ import { AboutContactSection } from "@/components/sections/about-contact"
 import { AboutStorySection } from "@/components/sections/about-story"
 import { AboutStrengthsSection } from "@/components/sections/about-strengths"
 import { getSiteContent } from "@/lib/data"
+import { createPageMetadata } from "@/lib/metadata"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "회사소개",
   description: "토이가든 공방의 이야기와 제작 철학을 소개합니다.",
-}
+  path: "/about",
+})
 
 export default async function AboutPage() {
   const content = await getSiteContent("about")

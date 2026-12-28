@@ -67,6 +67,14 @@ npm run email:test        # 문의 알림 메일 발송 확인 (실제 메일 2�
 
 `/`, `/about`, `/works`, `/works/[category]`, `/works/[category]/[slug]`, `/process`, `/faq`, `/contact`, `/contact/complete`, `/privacy`와 `app/not-found.tsx`, `app/error.tsx`로 구성합니다. 상품소개 3단 화면(`/works` 이하)은 `lib/data/` 기반으로 구현되어 있으며 상품 동적 라우트는 `generateStaticParams`로 정적 생성합니다. 제작과정(`/process`), FAQ(`/faq`), 개인정보처리방침(`/privacy`)도 `lib/data/` 문구로 구현되어 있습니다. 문의(`/contact`, `/contact/complete`)는 `components/contact/`의 폼과 Server Action(`app/contact/actions.ts`)으로 구현되어 있습니다. `/contact`는 `?type=`, `?work=` 쿼리를 읽는 동적 라우트입니다. `<main>`은 `app/layout.tsx`에만 두고, 페이지 `metadata.title`은 루트의 `%s | 토이가든` 템플릿을 따릅니다. 404·오류 화면은 `components/common/status-screen.tsx`를 쓰며, 오류 화면과 푸터의 연락처 폴백은 `lib/constants.ts`의 `CONTACT_FALLBACK`입니다. 상품 라우트에는 `loading.tsx`를 두지 않고 존재 확인(`notFound()`) 뒤에 `Suspense`를 배치합니다(404 상태 코드 유지). 진행 순서는 `docs/ROADMAP.md`, 작업 문서는 `tasks/`를 참고합니다.
 
+### SEO
+
+- 페이지 메타데이터는 `lib/metadata.ts`의 `createPageMetadata({ title, description, path, image })`로 만듭니다. `openGraph`는 하위 페이지가 통째로 덮어쓰므로 직접 작성하지 않습니다. 새 페이지에도 적용합니다.
+- 동적 라우트는 `generateMetadata`를 쓰고, 데이터가 없으면 `{}`를 반환해 404는 페이지의 `notFound()`에 맡깁니다.
+- 기본 공유 이미지는 `public/og-default.png`(1200×630)이며 작품·카테고리 사진이 있으면 그 사진을 씁니다.
+- `app/sitemap.ts`의 `STATIC_PATHS`에 새 정적 공개 페이지를 추가합니다. 상품 URL은 `lib/data/`에서 읽습니다. `app/robots.ts`는 `/admin`을 차단합니다.
+- 기준 주소 `SITE_CONFIG.url`은 `NEXT_PUBLIC_SITE_URL` → Vercel 운영 도메인 → `localhost:3000` 순입니다.
+
 ### 일러스트와 이미지 자리
 
 실제 사진이 없는 상태라 `components/illustrations/`의 SVG 컴포넌트(doll, bunny, category-icons 등)를 `components/common/image-panel.tsx`(`ImagePanel`, 1:1 비율 자리표시) 안에 넣어 사용합니다. 실제 작품 사진이 준비되면 `ImagePanel` 내부만 `next/image`로 교체하는 방향으로 설계합니다.

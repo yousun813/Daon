@@ -348,7 +348,7 @@
     - 이메일 키를 잘못 설정해도 사용자에게는 성공, DB는 `failed` + `email_error` 기록
     - `/contact/complete` 직접 접근 시 `/contact`로 리디렉션
 
-- **Task 013: SEO 메타데이터 및 sitemap 구현**
+- ✅ **Task 013: SEO 메타데이터 및 sitemap 구현** - 완료 (`tasks/013-seo.md`)
   - **목표**: 페이지별 검색 노출과 공유 미리보기를 갖춘다.
   - **관련 기능**: F010
   - **의존성**: Task 010

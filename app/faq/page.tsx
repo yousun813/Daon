@@ -2,11 +2,13 @@ import type { Metadata } from "next"
 import { CtaBanner } from "@/components/common/cta-banner"
 import { FaqListSection } from "@/components/sections/faq-list"
 import { getSiteContent } from "@/lib/data"
+import { createPageMetadata } from "@/lib/metadata"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "자주 묻는 질문",
   description: "토이가든의 인형 제작 주문에 관해 자주 묻는 질문입니다.",
-}
+  path: "/faq",
+})
 
 export default async function FaqPage() {
   const content = await getSiteContent("faq")
