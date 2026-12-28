@@ -29,6 +29,9 @@ PRD 8장 데이터 모델을 Supabase(PostgreSQL)로 옮기기 위한 초안입�
 | slug | slug | text not null unique |
 | name | name | text not null |
 | description | description | text not null |
+| size | size | text not null |
+| material | material | text not null |
+| minQuantity | min_quantity | text not null |
 | imageUrl | image_url | text null |
 | isPublished | is_published | boolean not null default false |
 | sortOrder | sort_order | integer not null default 0 |
@@ -44,6 +47,7 @@ PRD 8장 데이터 모델을 Supabase(PostgreSQL)로 옮기기 위한 초안입�
 | images | images | text[] not null default '{}' |
 | material | material | text not null |
 | size | size | text not null |
+| productionPeriod | production_period | text not null |
 | audience | audience | text not null, check (`b2c`/`b2b`/`both`) |
 | isFeatured | is_featured | boolean not null default false |
 | isPublished | is_published | boolean not null default false |

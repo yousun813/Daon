@@ -27,6 +27,10 @@ export interface Category extends BaseEntity {
   slug: string
   name: string
   description: string
+  // 카드에 보여주는 대표 사양
+  size: string
+  material: string
+  minQuantity: string
   // Storage 공개 버킷 내 상대 경로
   imageUrl: string | null
   isPublished: boolean
@@ -43,6 +47,7 @@ export interface Work extends BaseEntity {
   images: string[]
   material: string
   size: string
+  productionPeriod: string
   audience: Audience
   isFeatured: boolean
   isPublished: boolean

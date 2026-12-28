@@ -1,5 +1,15 @@
 import type { Metadata } from "next"
-import { PagePlaceholder } from "@/components/common/page-placeholder"
+import { notFound } from "next/navigation"
+import { BackLink } from "@/components/common/back-link"
+import { RelatedWorks } from "@/components/sections/related-works"
+import { WorkGallery } from "@/components/sections/work-gallery"
+import { WorkInfo } from "@/components/sections/work-info"
+import {
+  getCategories,
+  getSiteContent,
+  getWork,
+  getWorksByCategory,
+} from "@/lib/data"
 
 export const metadata: Metadata = {
   title: "작품 상세",
@@ -10,17 +20,47 @@ interface WorkPageProps {
   params: Promise<{ category: string; slug: string }>
 }
 
+export async function generateStaticParams() {
+  const categories = await getCategories()
+  const params = await Promise.all(
+    categories.map(async (category) => {
+      const works = await getWorksByCategory(category.slug)
+      return works.map((work) => ({ category: category.slug, slug: work.slug }))
+    }),
+  )
+  return params.flat()
+}
+
 export default async function WorkPage({ params }: WorkPageProps) {
   const { category, slug } = await params
+  const work = await getWork(category, slug)
+  if (!work) notFound()
+
+  const content = await getSiteContent("works")
 
   return (
-    <PagePlaceholder
-      title="작품 상세"
-      description={`작품: ${slug} (준비 중입니다.)`}
-      links={[
-        { label: "상품소개 복귀", href: `/works/${category}` },
-        { label: "제작 문의", href: "/contact" },
-      ]}
-    />
+    <div className="flex-1 bg-atelier-paper pb-12 md:pb-16">
+      <div className="mx-auto w-full max-w-6xl space-y-12 px-6 pt-6 md:space-y-16 md:pt-8">
+        <div className="space-y-4">
+          <BackLink
+            href={`/works/${work.category.slug}`}
+            label={content["works.backToList"]}
+          />
+          <article className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-10">
+            <WorkGallery
+              title={work.title}
+              images={work.images}
+              categorySlug={work.category.slug}
+            />
+            <WorkInfo work={work} content={content} />
+          </article>
+        </div>
+
+        <RelatedWorks
+          workId={work.id}
+          title={content["works.relatedTitle"] ?? ""}
+        />
+      </div>
+    </div>
   )
 }

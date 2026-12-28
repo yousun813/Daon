@@ -72,3 +72,33 @@ export function FlagIcon(props: IconProps) {
     </svg>
   )
 }
+
+// 나만의 봉제인형: 하트
+export function HeartIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" {...props}>
+      <path
+        d="M32 54C14 43 8 33 8 23c0-7 5-12 12-12 5 0 10 3 12 8 2-5 7-8 12-8 7 0 12 5 12 12 0 10-6 20-24 31z"
+        fill="#fbd1d1"
+        stroke="#d98f8a"
+        strokeWidth="2.6"
+        strokeLinejoin="round"
+      />
+      <circle cx="25" cy="27" r="2" fill="#6b4636" />
+      <circle cx="39" cy="27" r="2" fill="#6b4636" />
+      <path d="M28 33q4 4 8 0" stroke="#6b4636" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+// 기타 특수 인형: 반짝임
+export function SparkleIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true" {...props}>
+      <g fill="#f4c76a" stroke="#d9a548" strokeWidth="2.4" strokeLinejoin="round">
+        <path d="M28 10q3 19 22 22-19 3-22 22-3-19-22-22 19-3 22-22z" />
+        <path d="M50 6q1 7 8 8-7 1-8 8-1-7-8-8 7-1 8-8z" />
+      </g>
+    </svg>
+  )
+}
