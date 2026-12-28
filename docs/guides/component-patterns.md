@@ -697,6 +697,17 @@ export function useCart() {
 />
 ```
 
+## ⏳ 로딩 표시 기준
+
+| 상황 | 표시 방법 |
+| --- | --- |
+| 버튼 등 짧은 동작 | `LoadingButton` (`Spinner` 포함) |
+| 페이지·목록 로딩 | 스켈레톤 (`CategoryGridSkeleton`, `WorkGridSkeleton`, `WorkDetailSkeleton`) |
+
+- 실제 카드 목록도 `CardGrid`로 감싸야 스켈레톤과 열 수·간격이 같아집니다.
+- 카드 스켈레톤의 설명 줄 수는 현재 더미 데이터 기준입니다. 문구 길이가 달라지면 높이를 다시 확인합니다.
+- 라우트의 `loading.tsx`/Suspense 배치는 Task 008에서 진행합니다.
+
 ## 🚫 안티패턴 및 금지사항
 
 ### ❌ 피해야 할 패턴
