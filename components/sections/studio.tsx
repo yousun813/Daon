@@ -26,7 +26,7 @@ export function StudioSection() {
             <p className="mt-3 text-sm leading-relaxed text-atelier-soft md:text-base">
               다양한 형태의 인형을 제작하는
               <br />
-              리틀아틀리에입니다.
+              토이팜입니다.
             </p>
           </div>
 
