@@ -86,7 +86,7 @@
 | Phase | 내용 | Task | 상태 |
 | --- | --- | --- | --- |
 | Phase 1 | 애플리케이션 골격 구축 | 001 ~ 002 | 완료 |
-| Phase 2 | 공개 화면 UI 일괄 완성 (더미 데이터) | 003 ~ 008 | 대기 |
+| Phase 2 | 공개 화면 UI 일괄 완성 (더미 데이터) | 003 ~ 008 (003-1, 003-2 포함) | 진행 중 (003 완료) |
 | Phase 3 | 핵심 기능 구현 (DB, 문의 처리, SEO, 배포) | 009 ~ 014 | 대기 (Task 011은 Phase 2와 병렬 가능) |
 | Phase 4 | 관리자 페이지 | 015 ~ 019 | 대기 |
 | Phase 5 | 선택 기능 (백로그) | 020 | 대기 |
@@ -158,9 +158,9 @@
 
 ### Phase 2: 공개 화면 UI 일괄 완성 (더미 데이터 활용)
 
-> 이 Phase의 모든 화면은 `lib/data/` 함수만 호출하고 하드코딩 데이터를 직접 import하지 않습니다. Task 004~007은 Task 003 이후 서로 병렬 진행이 가능합니다.
+> 이 Phase의 모든 화면은 `lib/data/` 함수만 호출하고 하드코딩 데이터를 직접 import하지 않습니다. Task 004~007은 Task 003 이후 서로 병렬 진행이 가능합니다(단, Task 007은 Task 003-2도 필요). Task 003-1은 Task 003과 병렬로 진행할 수 있습니다.
 
-- **Task 003: 공통 UI 컴포넌트 구성**
+- ✅ **Task 003: 공통 UI 컴포넌트 구성** - 완료 (`tasks/003-common-ui.md`)
   - **목표**: 여러 페이지에서 반복되는 UI 조각을 한 번만 만든다.
   - **관련 기능**: F008, F003, F004
   - **의존성**: Task 001, Task 002
@@ -172,6 +172,37 @@
     - 필요한 shadcn 컴포넌트 추가 설치(예: `radio-group`, `select`, `checkbox`, `form` 관련, `breadcrumb`) — shadcn MCP로 확인 후 설치
     - 새 색상이 필요하면 `app/globals.css`에 `atelier-*` 토큰으로 추가
   - **완료 기준**: 컴포넌트가 다크모드/360px 모바일에서 깨지지 않음, 순환 참조 없음, 이후 페이지 Task에서 재사용 가능
+
+- **Task 003-1: 에러 및 확인 공통 팝업 구현**
+  - **목표**: 오류 안내와 실행 전 확인에 쓰는 팝업을 공통 컴포넌트로 한 번만 만든다. 완료·안내 메시지는 팝업을 만들지 않고 `sonner` 토스트로 표시한다.
+  - **관련 기능**: 공통 UI (첫 사용처는 F013, F014의 삭제 확인)
+  - **의존성**: 없음
+  - **세부 작업**
+    - shadcn `alert-dialog` 설치 (현재 미설치, `radix-ui` 패키지는 설치됨). 응답이 필요한 팝업이므로 기존 `components/ui/dialog.tsx` 대신 `AlertDialog` 사용
+    - `components/common/confirm-dialog.tsx`: `ConfirmDialog` — 제목, 설명, 확인/취소 버튼 문구, 삭제 등 위험 동작용 강조 스타일, 비동기 처리 중 버튼 비활성화와 닫힘 방지
+    - `components/common/error-dialog.tsx`: `ErrorDialog` — 제목, 오류 메시지, "확인" 버튼 하나, 선택적 "다시 시도" 버튼
+    - 열림 상태는 `open`/`onOpenChange` props로 제어 (전역 상태 없음, Zustand 도입하지 않음)
+    - 완료·안내 토스트: 설치된 `sonner`와 `app/layout.tsx`의 `Toaster`를 재사용(`toast.success`, `toast.info`), 별도 완료 팝업 컴포넌트는 만들지 않음
+    - 알림 표시 기준을 `docs/guides/component-patterns.md`에 정리: 완료·안내는 `sonner` 토스트, 입력 오류는 필드 메시지, 문의 폼 제출 실패는 `sonner` 토스트(PRD 7장), 사용자가 확인해야 진행되는 오류는 `ErrorDialog`, 페이지 렌더링 오류는 `error.tsx`
+  - **완료 기준**: 두 팝업이 360px 모바일과 다크모드에서 깨지지 않음, 키보드로 조작 가능하고 닫으면 원래 버튼으로 포커스 복귀, 처리 중 중복 실행 없음
+  - **테스트 체크리스트** (임시 확인 페이지에서 Playwright MCP로 검증 후 페이지 제거)
+    - 확인 클릭 시 콜백 1회 실행, 취소와 Esc는 콜백 없이 닫힘
+    - 비동기 처리 중 연속 클릭해도 1회만 실행되고, 실패하면 팝업이 유지됨
+    - `ErrorDialog`의 메시지 표시와 "다시 시도" 동작
+    - 완료·안내 토스트가 360px 모바일과 다크모드에서 깨지지 않고 표시됨
+
+- **Task 003-2: 로딩 스피너 및 스켈레톤 UI 구현**
+  - **목표**: 버튼 처리 중 표시와 페이지 로딩 화면에 쓸 공통 로딩 UI를 만든다.
+  - **관련 기능**: F003, F004, F006
+  - **의존성**: Task 003 (`CategoryCard`, `WorkCard` 레이아웃 기준)
+  - **세부 작업**
+    - shadcn `spinner` 설치 (현재 미설치), 스크린리더용 문구를 한국어로 지정
+    - `components/common/loading-button.tsx`: `LoadingButton` — 기존 `Button` + `Spinner`, 처리 중 비활성화와 버튼 너비 유지
+    - 기존 `components/ui/skeleton.tsx`를 재사용해 `CategoryCardSkeleton`, `WorkCardSkeleton`, 카드 그리드 스켈레톤, 작품 상세 스켈레톤 작성 (`components/common/`)
+    - 스켈레톤은 실제 카드와 같은 비율·간격·그리드 열 수를 사용해 레이아웃 이동 방지, 색은 `atelier-*` 배경 위 대비를 확인하고 필요하면 토큰 추가
+    - `prefers-reduced-motion` 설정 시 애니메이션 중지, 스켈레톤 조각은 `aria-hidden` 처리하고 로딩 안내 문구는 한 번만 제공
+    - 사용 기준: 버튼 등 짧은 동작은 스피너, 페이지·목록 로딩은 스켈레톤. 라우트의 `loading.tsx`/Suspense 배치는 Task 008에서 진행
+  - **완료 기준**: 스켈레톤이 실제 카드로 바뀔 때 레이아웃이 밀리지 않음, 360px/768px/1280px와 다크모드에서 확인, 서버 컴포넌트에서 스켈레톤 사용 가능
 
 - **Task 004: 홈 개편 및 회사소개 페이지 UI 완성**
   - **목표**: 홈 섹션과 회사소개 페이지를 `lib/data/` 더미 데이터로 완성한다.
@@ -211,7 +242,7 @@
 - **Task 007: 제작 문의 폼 및 접수 완료 페이지 UI 완성**
   - **목표**: 문의 폼의 화면과 클라이언트 측 상호작용을 완성한다(서버 처리 제외).
   - **관련 기능**: F006, F007(완료 화면), F015
-  - **의존성**: Task 002, Task 003
+  - **의존성**: Task 002, Task 003, Task 003-2
   - **세부 작업**
     - `react-hook-form`, `@hookform/resolvers` 설치(context7로 Zod 3 호환 확인), `CLAUDE.md` 기술 스택 표 갱신
     - `lib/validators.ts`에 문의 스키마 작성: 공통 필드 + 기업 전용 필드를 `customerType` 기준 discriminated union으로 구성, 기존 `emailSchema`/`phoneSchema` 재사용, 서버에서도 그대로 재사용할 수 있는 순수 스키마로 작성
@@ -219,7 +250,7 @@
     - `?type=` 쿼리로 고객 유형 사전 선택, `?work=<slug>`는 서버 페이지에서 `getWorkBySlug()`로 조회해 참고 작품 사전 입력
     - 숨김 honeypot 필드, `clientToken` hidden 필드 자리(값 발급은 Phase 3) 마크업 포함
     - 모바일 입력 편의: `inputMode`, `autocomplete`, 라벨 연결, 오류 메시지 `aria-describedby`
-    - 제출은 더미 처리: 제출 중 버튼 비활성화 → 지연 후 성공 시 `/contact/complete` 이동, 실패 시 `sonner` 토스트 (`{ ok, fieldErrors, message }` 계약 형태로 더미 응답 구성)
+    - 제출은 더미 처리: 제출 중 버튼 비활성화(Task 003-2 `LoadingButton`) → 지연 후 성공 시 `/contact/complete` 이동, 실패 시 `sonner` 토스트 (`{ ok, fieldErrors, message }` 계약 형태로 더미 응답 구성)
     - `/contact/complete`: 접수 완료 메시지, 영업일 기준 회신 안내, 홈/상품소개 버튼 (쿠키 검사는 Phase 3)
     - 첨부 이미지는 MVP 제외(링크 입력 또는 이메일 회신 안내 문구), 예산은 선택(Q5)
   - **완료 기준**: 클라이언트 검증 오류가 필드별로 표시, 고객 유형 전환 시 기업 항목 표시/숨김, 쿼리 사전 입력 동작, 더미 제출 흐름 완료
@@ -227,11 +258,12 @@
 - **Task 008: 오류 페이지 완성 및 UI 전체 점검**
   - **목표**: 오류 폴백 화면을 완성하고, 기능 개발 전 공개 화면 전체를 한 번에 검수한다.
   - **관련 기능**: F016, F008, 전 화면
-  - **의존성**: Task 004 ~ 007
+  - **의존성**: Task 003-1, Task 003-2, Task 004 ~ 007
   - **세부 작업**
     - `not-found.tsx`: 404 안내 + 홈/상품소개 이동 버튼
     - `error.tsx`: 재시도 버튼(`unstable_retry`, `reset`은 서버 오류를 복구하지 못함), 정적 연락처(이메일/전화) 폴백 — `lib/constants.ts` 상수 사용
-    - 필요 시 `loading.tsx`/Skeleton 및 Q8 사전 확인 결과에 따른 Suspense 경계 배치
+    - Task 003-2의 스켈레톤으로 상품 라우트에 `loading.tsx` 또는 Suspense 경계 배치 (Q8 사전 확인 결과 반영, `tasks/002-domain-data.md` 참고)
+    - `loading.tsx`로 스트리밍이 시작된 뒤 `notFound()`가 호출되면 404 화면은 나오지만 HTTP 상태는 200이 되므로, 실제 404가 필요한 라우트는 존재 확인을 Suspense 경계보다 먼저 수행하고 응답 상태를 확인
     - 360px / 768px / 1280px 반응형 점검, 다크모드 대비, 키보드 탐색, 이미지 `alt` 점검
     - Playwright MCP로 사용자 여정(홈 → 상품소개 → 카테고리 → 상세 → 문의 → 완료, 회사소개·제작과정·개인정보처리방침, 404) 클릭 테스트와 화면 캡처
     - `code-reviewer`로 UI 코드 리뷰, `npm run lint`/`npm run build` 통과
@@ -385,7 +417,7 @@
   - **의존성**: Task 015
   - **세부 작업**
     - 카테고리 목록/편집(이름, 설명, slug, 대표 이미지, 노출, 정렬)
-    - 작품 목록/편집(카테고리, slug(카테고리 내 유일 검증), 제목, 설명, 소재/크기, 대상, 대표 작품, 노출, 정렬), 삭제 확인 다이얼로그
+    - 작품 목록/편집(카테고리, slug(카테고리 내 유일 검증), 제목, 설명, 소재/크기, 대상, 대표 작품, 노출, 정렬), 삭제 확인 팝업(Task 003-1 `ConfirmDialog`)
     - Supabase Storage 업로드(상대 경로 저장 규칙 준수), 이미지 순서 변경
     - 저장 Server Action에서 `updateTag`/`revalidateTag`(`categories`, `works`) 호출로 즉시 반영
     - 작품 카테고리 변경 시 이전 URL → 새 URL 리다이렉트 필요 여부 판단 및 적용
@@ -401,7 +433,7 @@
   - **의존성**: Task 015
   - **세부 작업**
     - 페이지별(`home`/`about`/`works`/`process`/`contact`/`footer`/`privacy`) 문구 편집 화면
-    - 제작단계(`ProcessStep`), FAQ 편집(추가/정렬/삭제)
+    - 제작단계(`ProcessStep`), FAQ 편집(추가/정렬/삭제, 삭제 시 Task 003-1 `ConfirmDialog`)
     - 저장 시 `site-content`, `process`, `faq` 태그 갱신
   - **완료 기준**: 문구 저장 후 해당 공개 페이지에 즉시 반영
   - **테스트 체크리스트**
