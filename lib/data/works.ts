@@ -1,19 +1,40 @@
 import { getCategories } from "@/lib/data/categories"
-import { MOCK_WORKS } from "@/lib/mock/works"
+import { toWork } from "@/lib/data/mappers"
+import { createPublicClient } from "@/lib/supabase/public"
 import type { Category, Work } from "@/types"
+
+const CACHE = { tags: ["works"], revalidate: 600 }
 
 // 화면에서 `/works/[category]/[slug]` 링크를 만들 수 있도록 소속 카테고리 정보를 함께 반환한다
 export type WorkWithCategory = Work & {
   category: Pick<Category, "slug" | "name">
 }
 
+// 공개 작품을 정렬 순서대로 읽는다
+async function getPublishedWorks(): Promise<Work[]> {
+  const { data, error } = await createPublicClient(CACHE)
+    .from("work")
+    .select("*")
+    .eq("is_published", true)
+    .order("sort_order")
+    .order("slug")
+  if (error) {
+    throw new Error("작품을 읽지 못했습니다", { cause: error })
+  }
+
+  return data.map(toWork)
+}
+
 // 노출 규칙: 비공개 작품과 비공개 카테고리 소속 작품은 제외. 카테고리 순서 → 작품 순서로 정렬한다
 async function getVisibleWorks(): Promise<WorkWithCategory[]> {
-  const categories = await getCategories()
+  const [categories, works] = await Promise.all([
+    getCategories(),
+    getPublishedWorks(),
+  ])
 
   return categories.flatMap(({ id, slug, name }) =>
-    MOCK_WORKS.filter((work) => work.categoryId === id && work.isPublished)
-      .sort((a, b) => a.sortOrder - b.sortOrder)
+    works
+      .filter((work) => work.categoryId === id)
       .map((work) => ({ ...work, category: { slug, name } })),
   )
 }

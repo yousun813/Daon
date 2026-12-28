@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **제작 문의**: 맞춤 제작 문의 폼 (`/contact`, React Hook Form + Zod)
 - **관리자 페이지**: 필요해질 경우에만 도입 (작품 등록/수정, 문의 확인). 도입 시 `app/admin/` 라우트 그룹 + `proxy.ts` 낙관적 검사 + 데이터 접근 계층에서 실제 권한 검증
 
-> 현재는 홈페이지 중심의 정적 마케팅 사이트입니다. DB, 인증, API는 아직 없습니다. 더미 데이터는 `lib/data/` 함수로 제공하며, 홈, 회사소개, 상품소개, 제작과정, 개인정보처리방침의 문구·카드도 이 함수로 읽습니다.
+> 현재는 홈페이지 중심의 정적 마케팅 사이트입니다. 화면의 문구·카드·작품은 `lib/data/` 함수가 Supabase에서 읽어 옵니다(`lib/mock/`은 시드 원본). 인증과 API는 없습니다. DB는 개발/운영을 분리하지 않고 하나를 쓰며, 개발이 끝나면 개발 데이터를 지웁니다.
 
 ## 주요 명령어
 
@@ -22,7 +22,11 @@ npm run dev       # 개발 서버 (localhost:3000, Turbopack 기본)
 npm run build     # 프로덕션 빌드 (타입 오류도 함께 검증)
 npm run start     # 빌드 결과 실행
 npm run lint      # ESLint 9 flat config (`next lint` 아님)
-npx tsc --noEmit  # 타입 체크 (별도 스크립트 없음)
+npx tsc --noEmit  # 타입 체크
+npx supabase start        # 로컬 DB (Docker 필요, 포트 553xx)
+npx supabase db reset     # 마이그레이션 + 시드 재적용
+npm run db:seed:generate  # lib/mock → supabase/seed.sql
+npm run db:verify         # 권한·시드 검증 (.env.local 대상)
 ```
 
 테스트 러너는 설치되어 있지 않습니다. `--turbopack` 플래그는 붙이지 않습니다.
@@ -38,6 +42,7 @@ npx tsc --noEmit  # 타입 체크 (별도 스크립트 없음)
 | 컴포넌트 | shadcn/ui (`radix-nova`) + `radix-ui` 통합 패키지 | `components.json` 참고 |
 | 폼/검증 | React Hook Form 7 + Zod 3 | `@hookform/resolvers` 5, 문의 스키마는 `lib/validators.ts` |
 | 기타 | next-themes, sonner, lucide-react, date-fns | |
+| DB | Supabase (`@supabase/supabase-js`, `server-only`, CLI `supabase`) | publishable/secret 키 사용, 환경변수는 `.env.example`, 생성 타입 `types/database.ts` |
 | 미설치(필요 시 도입) | Zustand | 도입 시 이 표 갱신 |
 
 스택/버전이 바뀌면 `docs/guides/`와 `.claude/agents/` 문서도 함께 갱신합니다.
@@ -54,7 +59,7 @@ npx tsc --noEmit  # 타입 체크 (별도 스크립트 없음)
 
 ### 데이터 계층
 
-화면은 `@/lib/data`의 `async` 함수만 호출하고 `lib/mock/`을 직접 import하지 않습니다. 노출 규칙(`isPublished`, 비공개 카테고리 제외)은 데이터 함수 안에서 처리합니다. 도메인 타입은 `types/domain.ts`, enum과 라벨은 `lib/enums.ts`, DB 매핑 초안은 `docs/db-schema.md`에 있습니다.
+화면은 `@/lib/data`의 `async` 함수만 호출하고 `lib/mock/`을 직접 import하지 않습니다. 노출 규칙(`isPublished`, 비공개 카테고리 제외)은 데이터 함수 안에서 처리합니다. 조회는 `lib/supabase/public.ts`의 `createPublicClient({ tags, revalidate })`를 쓰고(문구·제작과정·FAQ 1시간, 카테고리·작품 10분), `cacheComponents`와 `'use cache'`는 사용하지 않습니다. 행 변환은 `lib/data/mappers.ts`, 조회 실패는 `throw`해 `error.tsx`로 보냅니다. 빌드는 DB에 접속할 수 있어야 합니다. 도메인 타입은 `types/domain.ts`, enum과 라벨은 `lib/enums.ts`, DB 매핑 초안은 `docs/db-schema.md`에 있습니다.
 
 ### 라우트 구조
 

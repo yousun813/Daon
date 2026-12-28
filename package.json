@@ -8,10 +8,13 @@
     "start": "next start",
     "lint": "eslint",
     "prepare": "husky || true",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:seed:generate": "tsx scripts/generate-seed.ts",
+    "db:verify": "tsx --env-file=.env.local scripts/verify-rls.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",
+    "@supabase/supabase-js": "^2.121.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
@@ -22,6 +25,7 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-hook-form": "^7.94.0",
+    "server-only": "^0.0.1",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.6.0",
     "zod": "^3.22.4"
@@ -35,7 +39,9 @@
     "eslint-config-next": "16.2.6",
     "husky": "^9.1.7",
     "lint-staged": "^16.4.0",
+    "supabase": "^3.8.0",
     "tailwindcss": "^4",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   },
   "lint-staged": {

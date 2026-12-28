@@ -1,6 +1,6 @@
-# DB 스키마 초안
+# DB 스키마
 
-PRD 8장 데이터 모델을 Supabase(PostgreSQL)로 옮기기 위한 초안입니다. 마이그레이션 작성은 Task 009에서 합니다.
+PRD 8장 데이터 모델을 Supabase(PostgreSQL)로 옮긴 스키마 설명입니다. 실제 정의는 `supabase/migrations/`가 원본입니다.
 
 ## 규칙
 
@@ -110,4 +110,32 @@ PRD 8장 데이터 모델을 Supabase(PostgreSQL)로 옮기기 위한 초안입�
 
 ## RLS
 
-정책은 PRD 7-2를 따르며 Task 009에서 작성합니다.
+정책은 PRD 7-2를 따르며 `supabase/migrations/`에 있습니다. 아래 "접근 권한"을 참고합니다.
+
+## 생성 타입과 도메인 타입 비교
+
+`types/database.ts`는 `npx supabase gen types typescript --local --schema public`으로 생성합니다(직접 고치지 않습니다). 스키마를 바꾸면 다시 생성합니다.
+
+이미지 컬럼(`category.image_url`, `work.images`)은 공개 버킷 `images` 안의 상대 경로이며, `lib/data/image.ts`의 `getImageUrl()`이 공개 URL로 바꿉니다.
+
+모든 테이블에서 컬럼 이름은 snake_case이고, `createdAt`/`updatedAt`은 양쪽 모두 `string`입니다. null 허용 여부는 도메인 타입과 같습니다. 아래는 `lib/data/`에서 변환할 때(Task 010, 012) 좁혀야 하는 차이입니다.
+
+| 테이블 | 생성 타입 | 도메인 타입 | 비고 |
+| --- | --- | --- | --- |
+| `site_content` | `key: string`, `page: string` | `` `${ContentPage}.${string}` ``, `ContentPage` | check 제약은 타입에 반영되지 않음 |
+| `category` | 차이 없음 | - | `image_url`은 양쪽 모두 `string \| null` |
+| `work` | `audience: string` | `Audience` | `images`는 양쪽 모두 `string[]` |
+| `process_step` | 차이 없음 | - | |
+| `faq` | 차이 없음 | - | |
+| `inquiry` | `customer_type`, `purpose`, `inquiry_type`, `email_status`, `status`가 `string` | `CustomerType`, `Purpose`, `InquiryType`, `EmailStatus`, `InquiryStatus` | `desired_date`는 `YYYY-MM-DD`, `privacy_consent_at`은 ISO 8601 문자열 |
+
+## 접근 권한
+
+| 테이블 | 공개 키(`anon`) | 서버 비밀 키(`service_role`) |
+| --- | --- | --- |
+| `site_content`, `process_step`, `faq` | 조회 | 전체 |
+| `category` | 노출(`is_published`) 행 조회 | 전체 |
+| `work` | 작품과 소속 카테고리가 모두 노출인 행 조회 | 전체 |
+| `inquiry` | 권한 없음 | 전체 |
+
+관리자(`authenticated`) 권한과 정책은 Task 015에서 추가합니다.

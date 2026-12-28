@@ -32,7 +32,7 @@
 
 ### 핵심 차이
 
-- **데이터 계층 도입 시점**: Supabase 연동과 `'use cache'` + `cacheTag` 적용이 UI 완성 이후(Phase 3)로 이동합니다. 단, **`lib/data/` 함수 이름과 반환 타입은 Phase 1에서 먼저 고정**하고 더미 데이터를 반환하도록 구현합니다. 화면은 처음부터 이 함수만 호출합니다.
+- **데이터 계층 도입 시점**: Supabase 연동과 캐시(`fetch`의 `tags`/`revalidate`) 적용이 UI 완성 이후(Phase 3)로 이동합니다. 단, **`lib/data/` 함수 이름과 반환 타입은 Phase 1에서 먼저 고정**하고 더미 데이터를 반환하도록 구현합니다. 화면은 처음부터 이 함수만 호출합니다.
 - **이메일 서비스 확정 시점**: PRD는 "단계 1 초반"에 확정을 요구합니다. UI 작업과 의존성이 없으므로 Task 011(이메일 검증)은 Phase 2와 **병렬로 진행 가능**하며, 늦어도 Phase 3 시작 시 완료합니다.
 - **문의 폼**: 마크업과 클라이언트 검증(React Hook Form + Zod)은 Phase 2에서 완성하고, 제출은 더미 처리(지연 후 성공/실패 토스트)로 둡니다. 서버 재검증·DB 저장·이메일·쿠키 리디렉션은 Phase 3에서 연결합니다.
 
@@ -271,38 +271,38 @@
 
 ### Phase 3: 핵심 기능 구현
 
-- **Task 009: Supabase 프로젝트, 스키마, RLS, 시드 구축** - Phase 3 시작 시 우선순위
+- ✅ **Task 009: Supabase 프로젝트, 스키마, RLS, 시드 구축** - 완료 (`tasks/009-supabase-schema.md`, DB는 `TOYGARDEN` 하나를 사용하며 개발/운영을 분리하지 않음. Vercel Preview 환경은 사용하지 않음)
   - **목표**: Phase 1의 타입/스키마 초안을 실제 Supabase 스키마로 만들고 더미 데이터를 시드로 옮긴다.
   - **관련 기능**: F009, F007(데이터 저장소)
   - **의존성**: Task 002 (UI와 독립, Phase 2와 병렬 착수 가능)
   - **세부 작업**
-    - Supabase 개발/운영 프로젝트 분리 생성, Supabase CLI로 `supabase/migrations/` 초기화
+    - Supabase 프로젝트 생성(개발/운영 분리 없음), Supabase CLI로 `supabase/migrations/` 초기화
     - 테이블 생성: `site_content`(`key` unique, `page` CHECK), `category`, `work`(`(category_id, slug)` unique), `process_step`, `faq`, `inquiry`(`client_token` unique, `work_id ON DELETE SET NULL`, `email_status`/`status` CHECK), 모든 테이블 `created_at`/`updated_at` + 갱신 트리거
     - RLS 활성화 및 정책(7-2): 공개 문구 anon SELECT, `category`/`work`는 `is_published = true`만 anon SELECT, `inquiry`는 anon 정책 없음
     - `lib/mock/` 더미 데이터를 시드 SQL로 변환(`supabase/seed.sql`), Storage 공개 버킷 생성(이미지 상대 경로 규칙)
     - `supabase gen types`로 `types/database.ts` 생성, Phase 1 도메인 타입과 비교표 작성
-    - 환경변수 설정: `.env.local` + Vercel Preview/Production (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, IP 해시 솔트), `.env.example` 작성
+    - 환경변수 설정: `.env.local` + Vercel Preview/Production (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `IP_HASH_SALT`), `.env.example` 작성
     - (Q11) 무료 플랜 비활동 일시중지 정책을 공식 문서로 확인하고 대응 방식 결정
     - `@supabase/supabase-js`, `server-only` 설치 (context7로 최신 API 확인), `CLAUDE.md` 기술 스택 표 갱신
   - **완료 기준**: 마이그레이션 재실행 가능, anon 키로 비공개 작품/문의 조회 불가 확인, 시드 데이터가 더미 데이터와 동일
   - **테스트 체크리스트**
     - anon 클라이언트로 `inquiry` SELECT/INSERT 시 거부되는지 확인
     - anon 클라이언트로 `is_published = false` 작품이 조회되지 않는지 확인
-    - 시드 후 카테고리 4종/작품 수/문구 키 수가 더미 데이터와 일치하는지 확인
+    - 시드 후 카테고리 6종/작품 수/문구 키 수가 더미 데이터와 일치하는지 확인
 
-- **Task 010: 데이터 접근 계층 Supabase 전환 및 캐시 적용**
+- ✅ **Task 010: 데이터 접근 계층 Supabase 전환 및 캐시 적용** - 완료 (`tasks/010-data-supabase.md`)
   - **목표**: `lib/data/` 내부만 Supabase 조회로 교체하여 화면 코드 변경 없이 DB 데이터를 표시한다.
   - **관련 기능**: F009, F001~F005, F015, F016
   - **의존성**: Task 008, Task 009
   - **세부 작업**
-    - 공개 읽기용 클라이언트: 쿠키를 쓰지 않는 단순 `supabase-js` 클라이언트(anon 키), service role 클라이언트는 `server-only` 모듈 한 곳에만 생성(`NEXT_PUBLIC_` 금지)
+    - 공개 읽기용 클라이언트: 쿠키를 쓰지 않는 단순 `supabase-js` 클라이언트(publishable 키), service role 클라이언트는 `server-only` 모듈 한 곳에만 생성(`NEXT_PUBLIC_` 금지)
     - 각 함수에 Supabase 쿼리 + DB 행 → 도메인 타입 매핑 적용, 함수 시그니처 유지
-    - (Q8 확정) `cacheComponents` 사용 여부 결정 후 `'use cache'` + `cacheTag`(`site-content`, `categories`, `works`, `process`, `faq`) + `cacheLife`(문구/제작과정/FAQ 1시간, 카테고리/작품 수 분~10분) 적용 — context7로 Next.js 16 캐시 API 확인
+    - (Q8 확정) `cacheComponents`는 사용하지 않음. `fetch`의 `next: { tags, revalidate }`로 캐시: 태그 `site-content`, `categories`, `works`, `process`, `faq`, 문구/제작과정/FAQ 1시간, 카테고리/작품 10분
     - `generateStaticParams` + 재검증으로 상품 경로 정적 생성 확인
     - Supabase 오류/미응답 시 `error.tsx` 폴백(정적 연락처) 동작, 데이터 함수 오류 처리 규칙 정리
     - Storage 공개 URL 변환 헬퍼 실제 구현
     - `lib/mock/`은 시드 원본/테스트용으로만 남기고 화면 경로에서 제거
-  - **완료 기준**: 화면 컴포넌트 diff 없이(또는 최소) DB 데이터 표시, Supabase 대시보드에서 문구 수정 시 `cacheLife` 만료 후 반영, `npm run build` 통과
+  - **완료 기준**: 화면 컴포넌트 diff 없이(또는 최소) DB 데이터 표시, Supabase 대시보드에서 문구 수정 시 `revalidate` 만료 후 반영, `npm run build` 통과
   - **테스트 체크리스트**
     - Playwright MCP: 홈/회사소개/상품소개/카테고리/상세/제작과정/개인정보처리방침이 DB 시드 내용을 표시하는지 확인
     - DB에서 작품을 `is_published = false`로 변경 후(캐시 만료 뒤) 목록·대표 작품·관련 작품에서 사라지고 상세는 404인지 확인
@@ -367,7 +367,7 @@
   - **의존성**: Task 010 ~ 013
   - **세부 작업**
     - Playwright MCP로 전체 사용자 여정 E2E(탐색 → 상세 → 문의 → 완료), 오류·엣지 케이스(404, DB 장애 폴백, 스팸/중복) 재실행
-    - Vercel Preview 배포에서 개발 DB로 검증 후 Production(운영 DB) 배포 — `docs/guides/vercel-deploy.md` 참고
+    - 출시 전 개발 데이터(시험 문의 등)를 삭제한 뒤 Production 배포 — `docs/guides/vercel-deploy.md` 참고
     - (Q11 대응) Vercel Cron 헬스 쿼리(가벼운 SELECT) 또는 유료 플랜 적용
     - `failed` 이메일 건 확인 절차 문서화(Supabase Table Editor에서 `email_status = 'failed'` 필터 → 수동 회신)
     - 보관기간 경과 `ip_hash`/문의 파기 방법 정리(수동 SQL 또는 예약 작업)

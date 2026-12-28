@@ -61,7 +61,7 @@
 
 | ID | 기능명 | 설명 | MVP 필수 이유 | 관련 페이지 |
 |----|--------|------|--------------|------------|
-| **F009** | DB 콘텐츠 로드 | 사이트 문구, 카테고리, 작품, 제작단계, FAQ를 Supabase에서 읽는 데이터 접근 계층(`lib/data/`, `'use cache'` + `cacheTag`). 관리자 페이지 생성 이전에도 시드(임시) 데이터를 DB에 넣어 사용 | 관리자 도입 시 화면 코드 변경 없이 콘텐츠 편집 가능 | 홈, 회사소개, 상품소개, 상품 그리드, 작품 상세, 제작과정, 푸터 |
+| **F009** | DB 콘텐츠 로드 | 사이트 문구, 카테고리, 작품, 제작단계, FAQ를 Supabase에서 읽는 데이터 접근 계층(`lib/data/`, `fetch`의 `tags`/`revalidate` 캐시). 관리자 페이지 생성 이전에도 시드(임시) 데이터를 DB에 넣어 사용 | 관리자 도입 시 화면 코드 변경 없이 콘텐츠 편집 가능 | 홈, 회사소개, 상품소개, 상품 그리드, 작품 상세, 제작과정, 푸터 |
 | **F010** | SEO 메타데이터 | 페이지별 `metadata`, OG 이미지, sitemap(카테고리/작품 URL 포함) | 포트폴리오 검색 노출 | 전 페이지 |
 | **F015** | 개인정보처리방침 | 수집 항목/목적/보관기간(IP 해시 포함) 안내 페이지 (임시 문구로 시작) | 문의 폼의 개인정보 수집 동의 근거 | 개인정보처리방침 |
 | **F016** | 오류·장애 폴백 | `not-found.tsx`/`error.tsx`, Supabase 장애 시 안내 문구(연락처 대체 경로) 표시 | DB 의존 구조의 장애 시 사용자 이탈 방지 | 오류 페이지 (404/오류) |
@@ -262,7 +262,7 @@
 | `Inquiry` | **정책 없음 (읽기/쓰기 모두 차단)** | 조회/수정 (관리자 판별 정책) | 공개 폼은 Server Action에서 service role로만 INSERT |
 
 - **service role 클라이언트**는 `server-only` 모듈 한 곳에서만 생성하고, `NEXT_PUBLIC_` 접두사를 절대 붙이지 않는다.
-- **공개 읽기용 클라이언트**는 쿠키(`cookies()`)를 사용하지 않는 단순 `supabase-js` 클라이언트(anon 키)로 두어 캐시를 해치지 않는다.
+- **공개 읽기용 클라이언트**는 쿠키(`cookies()`)를 사용하지 않는 단순 `supabase-js` 클라이언트(publishable 키, `anon` 역할)로 두어 캐시를 해치지 않는다.
 - 쿠키 기반 `@supabase/ssr` 클라이언트는 **관리자 단계(단계 2)에서만** 사용한다.
 
 ### 7-3. 관리자 판별 기준
@@ -282,10 +282,10 @@
 
 ### 7-5. 캐시와 재검증 정책
 
-- `lib/data/` 함수에 `'use cache'` + `cacheTag`를 적용한다. `cacheComponents` 사용 여부와 동적 구간의 Suspense 요구는 **개발 초기 빌드로 확정**한다(13장 Q8).
+- `lib/data/` 조회는 `fetch`의 `next: { tags, revalidate }`로 캐시한다. `cacheComponents`와 `'use cache'`는 사용하지 않는다(13장 Q8).
 - 태그 체계: `site-content`, `categories`, `works`, `process`, `faq`.
-- `cacheLife` 기본값: 수 분~1시간 범위에서 설정(초기안: 문구/제작과정/FAQ는 1시간, 카테고리/작품은 수 분~10분).
-- **단계 1**: Supabase 대시보드에서 직접 수정한 내용은 `cacheLife` 만료 후 자동 반영된다(즉시 반영 아님).
+- 재검증 주기: 문구/제작과정/FAQ는 1시간, 카테고리/작품은 10분.
+- **단계 1**: Supabase 대시보드에서 직접 수정한 내용은 `revalidate` 만료 후 자동 반영된다(즉시 반영 아님).
 - **단계 2**: 관리자 저장 Server Action이 해당 태그에 대해 `updateTag`/`revalidateTag`를 호출해 즉시 반영한다.
 - 상품 경로는 `generateStaticParams` + 재검증으로 정적 생성한다.
 
@@ -394,8 +394,8 @@ Supabase(PostgreSQL) 테이블로 관리한다. 시드 데이터는 임시 콘�
 - **개인정보**: 문의 폼에 수집 항목/목적/보관기간(IP 해시 수집 포함) 동의 문구와 개인정보처리방침 페이지(`/privacy`) 포함 (임시 문구로 시작).
 - **데이터 로딩/캐시**: 공개 페이지는 서버 컴포넌트에서 `lib/data/`를 통해 Supabase를 읽고 7-5의 캐시/재검증 정책을 따른다.
 - **오류 처리**: `not-found.tsx`/`error.tsx` 제공, Supabase 장애 시 연락처 폴백 안내(F016).
-- **환경 분리**: 개발/운영 Supabase 프로젝트를 분리하고 Vercel 환경변수(Preview/Production)를 각각 설정한다.
-- **환경변수 (서버 전용 값은 클라이언트 노출 금지)**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`(공개 읽기용), `SUPABASE_SERVICE_ROLE_KEY`(서버 전용, `NEXT_PUBLIC_` 금지), 이메일 API 키, `INQUIRY_TO_EMAIL`(문의 수신 주소, 기본 `tampler48@gmail.com`, 나중에 변경 가능), IP 해시용 솔트.
+- **환경**: Supabase 프로젝트는 하나만 사용한다(개발/운영 분리 없음). 개발이 끝나면 개발 데이터를 삭제한다. Vercel 환경변수는 Production에 등록한다.
+- **환경변수 (서버 전용 값은 클라이언트 노출 금지)**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`(공개 읽기용), `SUPABASE_SECRET_KEY`(서버 전용, `service_role` 역할, `NEXT_PUBLIC_` 금지), 이메일 API 키, `INQUIRY_TO_EMAIL`(문의 수신 주소, 기본 `tampler48@gmail.com`, 나중에 변경 가능), IP 해시용 솔트.
 - **코드 규칙**: 서버 컴포넌트 기본, 폼만 `"use client"`, 순환 참조 금지, 새 색상은 `atelier-*` 토큰으로 추가, 문서/주석 한국어.
 - **배포**: Vercel.
 
@@ -403,21 +403,21 @@ Supabase(PostgreSQL) 테이블로 관리한다. 시드 데이터는 임시 콘�
 
 | 구분 | 도구 | 비고 |
 |------|------|------|
-| 프레임워크 | Next.js 16.2 (App Router), React 19.2, TypeScript 5 | 설치됨. 캐시는 `'use cache'` + `cacheTag`(`cacheComponents` 사용 여부는 개발 초기 빌드로 확정) |
+| 프레임워크 | Next.js 16.2 (App Router), React 19.2, TypeScript 5 | 설치됨. 캐시는 `fetch`의 `tags`/`revalidate`(`cacheComponents` 미사용) |
 | 스타일/UI | Tailwind CSS v4, shadcn/ui(radix-nova), lucide-react, next-themes, sonner | 설치됨 |
 | 검증 | Zod 3 | 설치됨 |
 | 폼 | React Hook Form + @hookform/resolvers | **문의 폼 구현 시 설치** |
 | 백엔드/DB | Supabase (PostgreSQL, Auth, Storage), `@supabase/supabase-js`(공개 읽기/서버 전용), `@supabase/ssr`(관리자 단계 전용), `server-only` | **단계 0부터 도입** (콘텐츠/문의 DB). Auth/Storage 업로드는 관리자 단계에서 사용. 스키마는 `supabase/migrations/`, 타입은 `supabase gen types` |
 | 문의 알림 | 이메일 발송 서비스 (예: Resend) + Server Action | **단계 1 초반에 우선 확정/검증**. 도메인 미확정 시 서비스 기본 테스트 발신 주소로 먼저 동작 확인 후 교체 |
 | 상태관리 | Zustand | 현재 불필요, 도입하지 않음 |
-| 배포 | Vercel, npm | 개발/운영 환경 분리 |
+| 배포 | Vercel, npm | Supabase 프로젝트 하나 사용 |
 
 도입 시 `CLAUDE.md` 기술 스택 표와 `docs/guides/`를 함께 갱신한다.
 
 ## 11. 단계별 로드맵 (참고용)
 
-- **단계 0-a (스키마/인프라)**: Supabase 프로젝트 생성(**개발/운영 분리**), `supabase/migrations/`에 스키마·RLS 정책(7-2)·시드 데이터(임시 콘텐츠) 작성, 환경변수 설정(로컬 + Vercel Preview/Production), `supabase gen types`로 타입 생성.
-- **단계 0-b (데이터 계층/홈 연동)**: `lib/data/` 데이터 접근 계층 구성(`'use cache'` + `cacheTag`), `NAV_ITEMS`를 페이지 링크로 개편(완료 후 `CLAUDE.md`의 `NAV_ITEMS` 설명 갱신), 홈 섹션이 DB 데이터를 읽도록 변경(카드 링크는 새 경로 사용).
+- **단계 0-a (스키마/인프라)**: Supabase 프로젝트 생성(하나만 사용), `supabase/migrations/`에 스키마·RLS 정책(7-2)·시드 데이터(임시 콘텐츠) 작성, 환경변수 설정(로컬 + Vercel Production), `supabase gen types`로 타입 생성.
+- **단계 0-b (데이터 계층/홈 연동)**: `lib/data/` 데이터 접근 계층 구성(`fetch`의 `tags`/`revalidate` 캐시), `NAV_ITEMS`를 페이지 링크로 개편(완료 후 `CLAUDE.md`의 `NAV_ITEMS` 설명 갱신), 홈 섹션이 DB 데이터를 읽도록 변경(카드 링크는 새 경로 사용).
 - **단계 1 (MVP, 관리자 제외 전체 화면)**:
   - 초반: 이메일 서비스(예: Resend) 확정 및 발송 동작 검증(도메인 미확정 시 테스트 발신 주소로 먼저 확인), Server Action 계약/스팸 방지 골격.
   - 화면: 회사소개(납품 경험/고객사 로고 없음), 상품소개(`/works` 카테고리 카드) → 상품 그리드(`/works/[category]`) → 작품 상세(`/works/[category]/[slug]`, `generateStaticParams` + 재검증), 제작과정, 제작 문의(DB 저장 + 이메일 발송) + 접수 완료, 개인정보처리방침, `not-found.tsx`/`error.tsx`, SEO 메타데이터/sitemap(카테고리·작품 URL 포함).
@@ -447,8 +447,8 @@ Supabase(PostgreSQL) 테이블로 관리한다. 시드 데이터는 임시 콘�
 | Q5 | 자료 제공 예정 | 문의 폼 항목 | 참고 이미지 첨부, 예산 범위 필수 여부는 사용자가 개발 단계에서 직접 첨부(자료 제공 예정). 그때까지 첨부는 MVP 제외, 예산은 선택 항목으로 진행 |
 | Q6 | 결정 | 도메인/브랜딩 | 로고는 준비되는 대로 추가한다. 도메인(`SITE_CONFIG.url`)/영문 표기는 자료 확정 시 반영. |
 | Q7 | 결정 | 법적 항목 | 개인정보처리방침/사업자 정보는 임시로만 만들고 세부 내용은 나중에 변경한다. 문의/IP 해시 보관기간 초기안은 8장 참고. |
-| Q8 | **개발 초기 확인 필요** | `cacheComponents` 사용 여부 | `cacheComponents` + 동적 구간 사용 시 Suspense 요구 여부를 실제 빌드로 확인한 뒤 `'use cache'` 적용 방식을 확정 |
+| Q8 | **확정** | `cacheComponents` 사용 여부 | 사용하지 않음. 켜면 화면 수정이 필요하고 404 상태 코드가 흔들려 `fetch`의 `tags`/`revalidate` 캐시를 사용 |
 | Q9 | **개발 초기 확인 필요** | 응답 후 비동기 작업 | Server Action 응답 후 `after()` 비동기 작업의 보장 범위 확인. 기본안은 이메일 발송 `await` |
 | Q10 | **개발 초기 확인 필요** | 이메일 서비스 제한 | 선택할 이메일 서비스의 무료 플랜 수신/발신 제한과 도메인 인증 요건 확인 (도메인 미확정 시 테스트 발신 주소로 선검증) |
-| Q11 | **개발 초기 확인 필요** | Supabase 비활동 일시중지 | 무료 플랜 비활동 일시중지 정책을 공식 문서로 재확인하고, 헬스 쿼리/유료 플랜 중 대응 방식 결정 |
+| Q11 | **확정** (Task 009) | Supabase 비활동 일시중지 | 무료 플랜은 7일간 활동이 적으면 일시중지됨(공식 문서 확인). 운영은 Vercel Cron 헬스 쿼리(Task 014, 중지 방지가 보장되지는 않음), 개발은 필요할 때 대시보드에서 Resume. 보장이 필요하면 Pro 플랜 |
 | Q12 | 결정 | 상품 경로 | 쿼리 방식(`/works?category=`)을 폐기하고 계층형 경로(`/works`, `/works/[category]`, `/works/[category]/[slug]`)로 확정. 예약어 불필요, 작품 slug는 카테고리 내 유일, 카테고리 변경 시 URL 변경(필요 시 리다이렉트 추가). |
