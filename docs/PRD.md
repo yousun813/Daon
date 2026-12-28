@@ -118,7 +118,7 @@
 | **역할** | 브랜드 첫인상, 사업 분야 요약, 각 하위 페이지로의 관문 |
 | **진입 경로** | 직접 접속, 로고 클릭 |
 | **사용자 행동** | 분야/대표 작품 훑어보기, 개인·기업 주문 구분 확인, 문의로 이동 |
-| **주요 기능** | - 히어로 + 제작 분야 4종(DB `Category`에서 로드, 초기 시드는 `STUDIO_CATEGORIES`, 카드 링크는 `/works/[category]`)<br>- 대표 작품 섹션 (DB 연동, 카드 링크는 `/works/[category]/[slug]`, 비공개/삭제 작품은 자동 제외)<br>- 공방 이야기 요약 -> 회사소개/제작과정 링크<br>- 개인/기업 주문 카드 -> 제작 문의(고객 유형 사전 선택)<br>- 섹션 문구는 `SiteContent`에서 로드<br>- 첫 화면 `100dvh` 구성 유지 (헤더 5rem 연동) |
+| **주요 기능** | - 히어로 + 제작 분야 6종(DB `Category`에서 로드, 초기 시드는 `STUDIO_CATEGORIES`, 카드 링크는 `/works/[category]`)<br>- 대표 작품 섹션 (DB 연동, 카드 링크는 `/works/[category]/[slug]`, 비공개/삭제 작품은 자동 제외)<br>- 공방 이야기 요약 -> 회사소개/제작과정 링크<br>- 개인/기업 주문 카드 -> 제작 문의(고객 유형 사전 선택)<br>- 섹션 문구는 `SiteContent`에서 로드<br>- 첫 화면 `100dvh` 구성 유지 (헤더 5rem 연동) |
 | **다음 이동** | 회사소개, 상품소개, 제작과정, 제작 문의 |
 
 ### 회사소개
@@ -327,8 +327,9 @@ Supabase(PostgreSQL) 테이블로 관리한다. 시드 데이터는 임시 콘�
 | 필드 | 설명 | 타입/관계 |
 |------|------|----------|
 | id | 고유 식별자 | UUID |
-| slug | URL 식별자 (초기 시드: `bear` / `rabbit` / `star` / `flag`) | string (unique) |
+| slug | URL 식별자 (초기 시드: `bear` / `plush` / `rabbit` / `star` / `flag` / `special`) | string (unique) |
 | name, description | 카드 제목/설명 | string |
+| size, material, minQuantity | 카드에 표시하는 크기/소재/최소 수량 | string |
 | imageUrl | 카드 대표 이미지, Storage 공개 버킷 상대 경로 (없으면 `ImagePanel` 일러스트) | string (선택) |
 | isPublished, sortOrder | 노출 여부/정렬 | boolean, number |
 | createdAt, updatedAt | 생성/수정 시각 | timestamp |
@@ -342,6 +343,7 @@ Supabase(PostgreSQL) 테이블로 관리한다. 시드 데이터는 임시 콘�
 | title, description | 제목/설명 | string |
 | images | 이미지 경로 배열 (Storage 공개 버킷 상대 경로) | string[] |
 | material, size | 소재/크기 | string |
+| productionPeriod | 제작기간 (예: 약 4주) | string |
 | audience | 대상 | `b2c` / `b2b` / `both` |
 | isFeatured, isPublished, sortOrder | 대표 작품/노출 여부/정렬 | boolean, boolean, number |
 | createdAt, updatedAt | 생성/수정 시각 | timestamp |

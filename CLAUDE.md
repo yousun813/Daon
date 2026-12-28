@@ -8,12 +8,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 사이트의 목적과 필요 기능:
 
-- **주요 사업 소개**: 봉제인형, 캐릭터 인형, 대형 조형물, 막대 인형 등 제작 분야 (`STUDIO_CATEGORIES`)
+- **주요 사업 소개**: 소형 인형, 봉제인형, 브랜드 캐릭터 인형, 대형 조형인형, 막대 인형, 특수 인형 6개 제작 분야 (`STUDIO_CATEGORIES`)
 - **상품(작품) 소개**: 포트폴리오 형태의 작품 목록/상세
 - **제작 문의**: 맞춤 제작 문의 폼 (`/contact`, React Hook Form + Zod)
 - **관리자 페이지**: 필요해질 경우에만 도입 (작품 등록/수정, 문의 확인). 도입 시 `app/admin/` 라우트 그룹 + `proxy.ts` 낙관적 검사 + 데이터 접근 계층에서 실제 권한 검증
 
-> 현재는 홈페이지 중심의 정적 마케팅 사이트입니다. DB, 인증, API는 아직 없습니다. 더미 데이터는 `lib/data/` 함수로 제공하며, 홈과 회사소개의 문구·카드도 이 함수로 읽습니다.
+> 현재는 홈페이지 중심의 정적 마케팅 사이트입니다. DB, 인증, API는 아직 없습니다. 더미 데이터는 `lib/data/` 함수로 제공하며, 홈, 회사소개, 상품소개의 문구·카드도 이 함수로 읽습니다.
 
 ## 주요 명령어
 
@@ -58,7 +58,7 @@ npx tsc --noEmit  # 타입 체크 (별도 스크립트 없음)
 
 ### 라우트 구조
 
-`/`, `/about`, `/works`, `/works/[category]`, `/works/[category]/[slug]`, `/process`, `/contact`, `/contact/complete`, `/privacy`와 `app/not-found.tsx`, `app/error.tsx`로 구성합니다. 홈과 회사소개 외의 페이지는 현재 `components/common/page-placeholder.tsx`를 쓰는 자리표시입니다. `<main>`은 `app/layout.tsx`에만 두고, 페이지 `metadata.title`은 루트의 `%s | 토이가든` 템플릿을 따릅니다. 진행 순서는 `docs/ROADMAP.md`, 작업 문서는 `tasks/`를 참고합니다.
+`/`, `/about`, `/works`, `/works/[category]`, `/works/[category]/[slug]`, `/process`, `/contact`, `/contact/complete`, `/privacy`와 `app/not-found.tsx`, `app/error.tsx`로 구성합니다. 상품소개 3단 화면(`/works` 이하)은 `lib/data/` 기반으로 구현되어 있으며 상품 동적 라우트는 `generateStaticParams`로 정적 생성합니다. 홈, 회사소개, 상품소개 외의 페이지는 현재 `components/common/page-placeholder.tsx`를 쓰는 자리표시입니다. `<main>`은 `app/layout.tsx`에만 두고, 페이지 `metadata.title`은 루트의 `%s | 토이가든` 템플릿을 따릅니다. 진행 순서는 `docs/ROADMAP.md`, 작업 문서는 `tasks/`를 참고합니다.
 
 ### 일러스트와 이미지 자리
 
