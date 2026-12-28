@@ -31,7 +31,9 @@ export function CtaBanner({
     >
       <div className="space-y-2">
         <p className="text-lg font-bold text-atelier-ink md:text-xl">{title}</p>
-        <p className="text-sm text-atelier-ink">{description}</p>
+        {description && (
+          <p className="text-sm text-atelier-ink">{description}</p>
+        )}
       </div>
       <Button
         asChild

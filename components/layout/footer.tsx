@@ -1,29 +1,34 @@
 import Link from "next/link"
-import { FOOTER_ITEMS, SITE_CONFIG } from "@/lib/constants"
+import { FOOTER_ITEMS } from "@/lib/constants"
+import { getSiteContent } from "@/lib/data"
 
-export function Footer() {
-  const currentYear = new Date().getFullYear()
+export async function Footer() {
+  const content = await getSiteContent("footer")
+  const email = content["footer.contact.email"] ?? ""
 
   return (
-    <footer className="w-full bg-atelier-footer px-6 pt-6 pb-8 md:px-12">
-      <div className="flex flex-col items-center justify-between gap-4 border-t border-atelier-ink/10 pt-6 md:flex-row">
-        <Link href="/" className="font-display text-xl font-bold text-atelier-ink">
-          {SITE_CONFIG.name}
-        </Link>
-        <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+    <footer className="w-full border-t border-atelier-ink/10 bg-atelier-paper px-6 py-8 md:px-10">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 text-sm text-atelier-ink break-keep md:flex-row md:items-center md:justify-between">
+        <p className="flex flex-wrap gap-x-2 gap-y-1">
+          <a href={`mailto:${email}`} className="hover:underline">
+            {email}
+          </a>
+          <span aria-hidden="true">·</span>
+          <span>{content["footer.contact.instagram"] ?? ""}</span>
+          <span aria-hidden="true">·</span>
+          <span>{content["footer.contact.address"] ?? ""}</span>
+        </p>
+        <nav className="flex gap-4">
           {FOOTER_ITEMS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="text-sm text-atelier-soft transition-colors hover:text-atelier-ink"
+              className="text-atelier-soft transition-colors hover:text-atelier-ink"
             >
               {item.label}
             </Link>
           ))}
         </nav>
-        <p className="text-xs text-atelier-soft">
-          © {currentYear} {SITE_CONFIG.name} All rights reserved.
-        </p>
       </div>
     </footer>
   )
