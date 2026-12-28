@@ -1,13 +1,33 @@
 import { MOCK_TIMESTAMPS } from "@/lib/mock/timestamps"
 import type { Faq, ProcessStep } from "@/types"
 
-// 제작 단계 5개 (소요기간은 임시 값)
+// 제작 단계 5개: [단계명, 설명, 준비하실 것, 예상 기간] (기간은 임시 값)
 const STEPS = [
-  ["상담", "원하는 인형의 형태, 수량, 일정을 확인합니다.", "1~3일"],
-  ["디자인", "시안을 그려 형태와 색, 소재를 정합니다.", "3~7일"],
-  ["샘플", "샘플을 제작해 확인하고 수정합니다.", "1~2주"],
-  ["제작", "확정된 샘플을 기준으로 본 제작을 진행합니다.", "2~6주"],
-  ["전달", "검수 후 포장하여 전달합니다.", "2~5일"],
+  [
+    "상담",
+    "만들고 싶은 인형, 용도, 수량, 일정을 이야기합니다.",
+    "참고 그림이나 사진",
+    "1~3일",
+  ],
+  [
+    "디자인과 견적",
+    "크기와 소재를 정하고 비용과 일정을 안내합니다.",
+    "디자인 방향, 견적 확인",
+    "3~7일",
+  ],
+  [
+    "샘플 제작",
+    "샘플을 만들어 표정, 비율, 촉감을 확인합니다.",
+    "수정 요청 정리",
+    "1~2주",
+  ],
+  ["본제작", "확정한 샘플을 기준으로 제작합니다.", "최종 수량 확정", "2~6주"],
+  [
+    "검수와 전달",
+    "하나씩 살핀 뒤 포장해 보내드립니다.",
+    "받을 주소와 날짜",
+    "2~5일",
+  ],
 ] as const
 
 const FAQS = [
@@ -38,11 +58,12 @@ const FAQS = [
 ] as const
 
 export const MOCK_PROCESS_STEPS: ProcessStep[] = STEPS.map(
-  ([title, description, duration], index) => ({
+  ([title, description, preparation, duration], index) => ({
     id: `process-step-${index + 1}`,
     sortOrder: index + 1,
     title,
     description,
+    preparation,
     duration,
     ...MOCK_TIMESTAMPS,
   }),
