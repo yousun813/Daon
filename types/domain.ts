@@ -72,11 +72,17 @@ export interface Faq extends BaseEntity {
 export interface Inquiry extends BaseEntity {
   customerType: CustomerType
   name: string
-  phone: string
-  email: string
-  // 기업 전용 (선택)
+  // 문의 폼은 한 칸으로 받으므로 둘 중 하나만 채워진다
+  phone: string | null
+  email: string | null
+  // 기업 전용
   companyName: string | null
-  quantity: number | null
+  department: string | null
+  // 제작 분야. "아직 모르겠어요"는 null
+  categoryId: string | null
+  // 아래 세 항목은 자유 입력
+  desiredSize: string | null
+  quantity: string | null
   budget: string | null
   purpose: Purpose | null
   inquiryType: InquiryType
