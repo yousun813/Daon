@@ -315,7 +315,11 @@ export function InquiryForm({
               {...register("desiredDate")}
               type="date"
               min={minDate}
-              className={cn(CONTROL_CLASS, "dark:scheme-dark")}
+              className={cn(
+                CONTROL_CLASS,
+                // 달력 버튼에 포커스가 가도 입력란에 표시가 남게 한다
+                "focus-within:ring-3 focus-within:ring-ring dark:scheme-dark",
+              )}
             />
           )}
         </FormField>

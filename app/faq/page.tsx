@@ -23,7 +23,11 @@ export default async function FaqPage() {
       </header>
 
       <div className="mx-auto mt-8 w-full max-w-3xl space-y-12 px-4 sm:px-6 md:mt-10 md:space-y-16">
-        <FaqListSection />
+        <div>
+          {/* 질문(h3) 앞의 제목 단계를 맞춘다 */}
+          <h2 className="sr-only">{content["faq.title"] ?? ""}</h2>
+          <FaqListSection />
+        </div>
         <CtaBanner
           title={content["faq.cta.title"] ?? ""}
           description={content["faq.cta.description"] ?? ""}

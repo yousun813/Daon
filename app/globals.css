@@ -84,7 +84,7 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --ring: var(--atelier-accent);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -103,7 +103,7 @@
   --atelier-to: #faf1e8;
   --atelier-wave: #fde7e4;
   --atelier-ink: #6b4636;
-  --atelier-soft: #8a6a5b;
+  --atelier-soft: #7d5d4f;
   --atelier-accent: #7b5240;
   --atelier-accent-fg: #fff6f1;
   --atelier-circle: #fbd9d9;
@@ -138,7 +138,7 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --ring: var(--atelier-accent);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);

@@ -58,7 +58,7 @@ npx tsc --noEmit  # 타입 체크 (별도 스크립트 없음)
 
 ### 라우트 구조
 
-`/`, `/about`, `/works`, `/works/[category]`, `/works/[category]/[slug]`, `/process`, `/faq`, `/contact`, `/contact/complete`, `/privacy`와 `app/not-found.tsx`, `app/error.tsx`로 구성합니다. 상품소개 3단 화면(`/works` 이하)은 `lib/data/` 기반으로 구현되어 있으며 상품 동적 라우트는 `generateStaticParams`로 정적 생성합니다. 제작과정(`/process`), FAQ(`/faq`), 개인정보처리방침(`/privacy`)도 `lib/data/` 문구로 구현되어 있습니다. 문의(`/contact`, `/contact/complete`)는 `components/contact/`의 폼과 더미 제출(`lib/inquiry/submit-inquiry.ts`)로 구현되어 있습니다. `/contact`는 `?type=`, `?work=` 쿼리를 읽는 동적 라우트입니다. `<main>`은 `app/layout.tsx`에만 두고, 페이지 `metadata.title`은 루트의 `%s | 토이가든` 템플릿을 따릅니다. 진행 순서는 `docs/ROADMAP.md`, 작업 문서는 `tasks/`를 참고합니다.
+`/`, `/about`, `/works`, `/works/[category]`, `/works/[category]/[slug]`, `/process`, `/faq`, `/contact`, `/contact/complete`, `/privacy`와 `app/not-found.tsx`, `app/error.tsx`로 구성합니다. 상품소개 3단 화면(`/works` 이하)은 `lib/data/` 기반으로 구현되어 있으며 상품 동적 라우트는 `generateStaticParams`로 정적 생성합니다. 제작과정(`/process`), FAQ(`/faq`), 개인정보처리방침(`/privacy`)도 `lib/data/` 문구로 구현되어 있습니다. 문의(`/contact`, `/contact/complete`)는 `components/contact/`의 폼과 더미 제출(`lib/inquiry/submit-inquiry.ts`)로 구현되어 있습니다. `/contact`는 `?type=`, `?work=` 쿼리를 읽는 동적 라우트입니다. `<main>`은 `app/layout.tsx`에만 두고, 페이지 `metadata.title`은 루트의 `%s | 토이가든` 템플릿을 따릅니다. 404·오류 화면은 `components/common/status-screen.tsx`를 쓰며, 오류 화면과 푸터의 연락처 폴백은 `lib/constants.ts`의 `CONTACT_FALLBACK`입니다. 상품 라우트에는 `loading.tsx`를 두지 않고 존재 확인(`notFound()`) 뒤에 `Suspense`를 배치합니다(404 상태 코드 유지). 진행 순서는 `docs/ROADMAP.md`, 작업 문서는 `tasks/`를 참고합니다.
 
 ### 일러스트와 이미지 자리
 

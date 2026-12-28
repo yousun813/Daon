@@ -27,7 +27,11 @@ export function MobileMenu({ items }: MobileMenuProps) {
           <span className="sr-only">메뉴 열기</span>
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-[240px]">
+      <SheetContent
+        side="left"
+        className="w-[240px]"
+        aria-describedby={undefined}
+      >
         <SheetHeader>
           <SheetTitle className="font-display text-2xl">토이가든</SheetTitle>
         </SheetHeader>

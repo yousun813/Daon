@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
-import { CardGrid } from "@/components/common/card-grid"
-import { CategoryCard } from "@/components/common/category-card"
+import { Suspense } from "react"
+import { CategoryGridSkeleton } from "@/components/common/category-grid-skeleton"
 import { CtaBanner } from "@/components/common/cta-banner"
-import { EmptyState } from "@/components/common/empty-state"
-import { getCategories, getSiteContent } from "@/lib/data"
+import { CategoryList } from "@/components/sections/category-list"
+import { getSiteContent } from "@/lib/data"
 
 export const metadata: Metadata = {
   title: "상품소개",
@@ -11,10 +11,7 @@ export const metadata: Metadata = {
 }
 
 export default async function WorksPage() {
-  const [content, categories] = await Promise.all([
-    getSiteContent("works"),
-    getCategories(),
-  ])
+  const content = await getSiteContent("works")
 
   return (
     <div className="flex-1 bg-atelier-paper pb-12 md:pb-16">
@@ -28,21 +25,12 @@ export default async function WorksPage() {
       </header>
 
       <div className="mx-auto mt-10 w-full max-w-5xl space-y-12 px-6">
-        {categories.length > 0 ? (
-          <section aria-labelledby="category-list-heading">
-            {/* 카드 제목(h3) 앞의 제목 단계를 맞춘다 */}
-            <h2 id="category-list-heading" className="sr-only">
-              {content["works.title"] ?? ""}
-            </h2>
-            <CardGrid className="lg:grid-cols-3">
-              {categories.map((category) => (
-                <CategoryCard key={category.id} category={category} />
-              ))}
-            </CardGrid>
-          </section>
-        ) : (
-          <EmptyState title={content["works.categoriesEmpty"] ?? ""} />
-        )}
+        <Suspense fallback={<CategoryGridSkeleton />}>
+          <CategoryList
+            title={content["works.title"] ?? ""}
+            emptyTitle={content["works.categoriesEmpty"] ?? ""}
+          />
+        </Suspense>
 
         <CtaBanner
           title={content["works.cta.title"] ?? ""}

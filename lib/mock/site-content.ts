@@ -1,3 +1,4 @@
+import { CONTACT_FALLBACK } from "@/lib/constants"
 import { MOCK_TIMESTAMPS } from "@/lib/mock/timestamps"
 import type { ContentPage } from "@/lib/enums"
 import type { SiteContent } from "@/types"
@@ -51,8 +52,8 @@ const CONTENT: Record<ContentPage, Record<string, string>> = {
     "cta.button": "제작 문의하기",
     "contact.address": "주소 준비 중",
     "contact.hours": "평일 10:00~18:00",
-    "contact.phone": "010-0000-0000",
-    "contact.email": "hello@example.com",
+    "contact.phone": CONTACT_FALLBACK.phone,
+    "contact.email": CONTACT_FALLBACK.email,
   },
   works: {
     "title": "상품소개",
@@ -144,10 +145,10 @@ const CONTENT: Record<ContentPage, Record<string, string>> = {
     "complete.works": "상품소개 보기",
   },
   footer: {
-    "contact.instagram": "인스타그램 준비 중",
-    "contact.address": "공방 위치 준비 중",
-    "contact.phone": "010-0000-0000",
-    "contact.email": "hello@example.com",
+    "contact.instagram": CONTACT_FALLBACK.instagram,
+    "contact.address": CONTACT_FALLBACK.address,
+    "contact.phone": CONTACT_FALLBACK.phone,
+    "contact.email": CONTACT_FALLBACK.email,
   },
   privacy: {
     "title": "개인정보처리방침",
