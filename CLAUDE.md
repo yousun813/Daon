@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **제작 문의**: 맞춤 제작 문의 폼 (`/contact`, React Hook Form + Zod)
 - **관리자 페이지**: 필요해질 경우에만 도입 (작품 등록/수정, 문의 확인). 도입 시 `app/admin/` 라우트 그룹 + `proxy.ts` 낙관적 검사 + 데이터 접근 계층에서 실제 권한 검증
 
-> 현재는 홈페이지 중심의 정적 마케팅 사이트입니다. DB, 인증, API는 아직 없습니다. 더미 데이터는 `lib/data/` 함수로 제공하며, 홈 섹션은 아직 하드코딩 상태입니다 (Task 004에서 교체).
+> 현재는 홈페이지 중심의 정적 마케팅 사이트입니다. DB, 인증, API는 아직 없습니다. 더미 데이터는 `lib/data/` 함수로 제공하며, 홈과 회사소개의 문구·카드도 이 함수로 읽습니다.
 
 ## 주요 명령어
 
@@ -58,7 +58,7 @@ npx tsc --noEmit  # 타입 체크 (별도 스크립트 없음)
 
 ### 라우트 구조
 
-`/`, `/about`, `/works`, `/works/[category]`, `/works/[category]/[slug]`, `/process`, `/contact`, `/contact/complete`, `/privacy`와 `app/not-found.tsx`, `app/error.tsx`로 구성합니다. 홈 외의 페이지는 현재 `components/common/page-placeholder.tsx`를 쓰는 자리표시입니다. `<main>`은 `app/layout.tsx`에만 두고, 페이지 `metadata.title`은 루트의 `%s | 토이가든` 템플릿을 따릅니다. 진행 순서는 `docs/ROADMAP.md`, 작업 문서는 `tasks/`를 참고합니다.
+`/`, `/about`, `/works`, `/works/[category]`, `/works/[category]/[slug]`, `/process`, `/contact`, `/contact/complete`, `/privacy`와 `app/not-found.tsx`, `app/error.tsx`로 구성합니다. 홈과 회사소개 외의 페이지는 현재 `components/common/page-placeholder.tsx`를 쓰는 자리표시입니다. `<main>`은 `app/layout.tsx`에만 두고, 페이지 `metadata.title`은 루트의 `%s | 토이가든` 템플릿을 따릅니다. 진행 순서는 `docs/ROADMAP.md`, 작업 문서는 `tasks/`를 참고합니다.
 
 ### 일러스트와 이미지 자리
 
@@ -74,7 +74,7 @@ npx tsc --noEmit  # 타입 체크 (별도 스크립트 없음)
 
 ### 사이트 설정과 내비게이션
 
-`lib/constants.ts`가 `SITE_CONFIG`, `NAV_ITEMS`, `FOOTER_ITEMS`, `STUDIO_CATEGORIES`를 보관하고 타입은 `types/index.ts`에 있습니다. 헤더/푸터/모바일 메뉴가 모두 여기서 읽으므로 링크는 이 파일만 수정합니다. `highlight: true` 항목은 헤더에서 강조 버튼으로 표시되고, `FOOTER_ITEMS`는 `NAV_ITEMS`에 개인정보처리방침을 더한 목록입니다.
+`lib/constants.ts`가 `SITE_CONFIG`, `NAV_ITEMS`, `FOOTER_ITEMS`, `STUDIO_CATEGORIES`를 보관하고 타입은 `types/index.ts`에 있습니다. 헤더/푸터/모바일 메뉴가 여기서 읽으므로 링크는 이 파일만 수정합니다. `highlight: true` 항목은 헤더에서 강조 버튼으로 표시되고, 푸터는 연락처(`footer.*` 문구)와 `FOOTER_ITEMS`(개인정보처리방침)만 표시합니다.
 
 ### 문의 페이지
 
