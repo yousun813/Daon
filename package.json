@@ -10,7 +10,8 @@
     "prepare": "husky || true",
     "typecheck": "tsc --noEmit",
     "db:seed:generate": "tsx scripts/generate-seed.ts",
-    "db:verify": "tsx --env-file=.env.local scripts/verify-rls.ts"
+    "db:verify": "tsx --env-file=.env.local scripts/verify-rls.ts",
+    "email:test": "tsx --conditions=react-server --env-file=.env.local scripts/send-test-email.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",
@@ -25,6 +26,7 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-hook-form": "^7.94.0",
+    "resend": "^6.51.2",
     "server-only": "^0.0.1",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.6.0",
