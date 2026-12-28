@@ -138,6 +138,8 @@ insert into public.site_content (id, key, page, value) values
   ('b050e2db-a4d6-5d46-8b4a-d08234fc1a58', 'privacy.items.note', 'privacy', 'IP 주소는 원문을 저장하지 않고 알아볼 수 없게 변환한 해시 값만 저장합니다.'),
   ('b9898909-ae78-5933-aee8-982022a535fd', 'privacy.purpose.title', 'privacy', '이용 목적'),
   ('ed72543c-6e6b-5386-ac0c-6789ef4864f5', 'privacy.purpose', 'privacy', '제작 문의 상담과 회신, 스팸 방지'),
+  ('690729c1-7026-5db6-8b07-60845e67437e', 'privacy.transfer.title', 'privacy', '처리 위탁과 국외 이전'),
+  ('0c1315b9-2d60-5531-9516-afee19ac7dee', 'privacy.transfer', 'privacy', E'문의 알림 메일 발송을 위해 아래와 같이 처리를 위탁하며, 정보가 국외에 저장됩니다.\n받는 자: Resend (Plus Five Five, Inc.)\n국가: 미국\n항목: 이름, 연락처 또는 이메일, 회사/단체명·부서·직함, 문의 내용\n시기와 방법: 문의 접수 시 암호화 통신으로 전송\n목적: 알림 메일 발송\n보관기간: 발송 기록 30일'),
   ('815d5b8a-9abf-50c7-92ad-fe86233a7b96', 'privacy.retention.title', 'privacy', '보관기간'),
   ('06bc2603-58be-5dbb-b193-b5600fa50244', 'privacy.retention', 'privacy', E'문의 정보: 접수일로부터 12개월\nIP 해시: 30일'),
   ('4aef6cd5-2d9a-5c42-b8d8-a5969200fcfb', 'privacy.destruction.title', 'privacy', '파기'),

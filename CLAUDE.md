@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **제작 문의**: 맞춤 제작 문의 폼 (`/contact`, React Hook Form + Zod)
 - **관리자 페이지**: 필요해질 경우에만 도입 (작품 등록/수정, 문의 확인). 도입 시 `app/admin/` 라우트 그룹 + `proxy.ts` 낙관적 검사 + 데이터 접근 계층에서 실제 권한 검증
 
-> 현재는 홈페이지 중심의 정적 마케팅 사이트입니다. 화면의 문구·카드·작품은 `lib/data/` 함수가 Supabase에서 읽어 옵니다(`lib/mock/`은 시드 원본). 인증과 API는 없습니다. DB는 개발/운영을 분리하지 않고 하나를 쓰며, 개발이 끝나면 개발 데이터를 지웁니다.
+> 현재는 홈페이지 중심의 정적 마케팅 사이트입니다. 화면의 문구·카드·작품은 `lib/data/` 함수가 Supabase에서 읽어 옵니다(`lib/mock/`은 시드 원본). 서버 처리는 문의 접수 Server Action 하나이며 인증과 API 라우트는 없습니다. DB는 개발/운영을 분리하지 않고 하나를 쓰며, 개발이 끝나면 개발 데이터를 지웁니다.
 
 ## 주요 명령어
 
@@ -65,7 +65,7 @@ npm run email:test        # 문의 알림 메일 발송 확인 (실제 메일 2�
 
 ### 라우트 구조
 
-`/`, `/about`, `/works`, `/works/[category]`, `/works/[category]/[slug]`, `/process`, `/faq`, `/contact`, `/contact/complete`, `/privacy`와 `app/not-found.tsx`, `app/error.tsx`로 구성합니다. 상품소개 3단 화면(`/works` 이하)은 `lib/data/` 기반으로 구현되어 있으며 상품 동적 라우트는 `generateStaticParams`로 정적 생성합니다. 제작과정(`/process`), FAQ(`/faq`), 개인정보처리방침(`/privacy`)도 `lib/data/` 문구로 구현되어 있습니다. 문의(`/contact`, `/contact/complete`)는 `components/contact/`의 폼과 더미 제출(`lib/inquiry/submit-inquiry.ts`)로 구현되어 있습니다. `/contact`는 `?type=`, `?work=` 쿼리를 읽는 동적 라우트입니다. `<main>`은 `app/layout.tsx`에만 두고, 페이지 `metadata.title`은 루트의 `%s | 토이가든` 템플릿을 따릅니다. 404·오류 화면은 `components/common/status-screen.tsx`를 쓰며, 오류 화면과 푸터의 연락처 폴백은 `lib/constants.ts`의 `CONTACT_FALLBACK`입니다. 상품 라우트에는 `loading.tsx`를 두지 않고 존재 확인(`notFound()`) 뒤에 `Suspense`를 배치합니다(404 상태 코드 유지). 진행 순서는 `docs/ROADMAP.md`, 작업 문서는 `tasks/`를 참고합니다.
+`/`, `/about`, `/works`, `/works/[category]`, `/works/[category]/[slug]`, `/process`, `/faq`, `/contact`, `/contact/complete`, `/privacy`와 `app/not-found.tsx`, `app/error.tsx`로 구성합니다. 상품소개 3단 화면(`/works` 이하)은 `lib/data/` 기반으로 구현되어 있으며 상품 동적 라우트는 `generateStaticParams`로 정적 생성합니다. 제작과정(`/process`), FAQ(`/faq`), 개인정보처리방침(`/privacy`)도 `lib/data/` 문구로 구현되어 있습니다. 문의(`/contact`, `/contact/complete`)는 `components/contact/`의 폼과 Server Action(`app/contact/actions.ts`)으로 구현되어 있습니다. `/contact`는 `?type=`, `?work=` 쿼리를 읽는 동적 라우트입니다. `<main>`은 `app/layout.tsx`에만 두고, 페이지 `metadata.title`은 루트의 `%s | 토이가든` 템플릿을 따릅니다. 404·오류 화면은 `components/common/status-screen.tsx`를 쓰며, 오류 화면과 푸터의 연락처 폴백은 `lib/constants.ts`의 `CONTACT_FALLBACK`입니다. 상품 라우트에는 `loading.tsx`를 두지 않고 존재 확인(`notFound()`) 뒤에 `Suspense`를 배치합니다(404 상태 코드 유지). 진행 순서는 `docs/ROADMAP.md`, 작업 문서는 `tasks/`를 참고합니다.
 
 ### 일러스트와 이미지 자리
 
@@ -86,9 +86,9 @@ npm run email:test        # 문의 알림 메일 발송 확인 (실제 메일 2�
 ### 문의 페이지
 
 - 폼 검증 스키마(`inquirySchema`)는 `lib/validators.ts`에 있는 순수 스키마입니다. 서버 처리(Task 012)에서도 같은 스키마로 변환 전 입력값을 다시 검증합니다.
-- 제출은 현재 더미(`submitInquiry`)이며 `{ ok, fieldErrors?, message? }` 계약을 Server Action에서도 유지합니다. 연락처가 `fail@example.com`이면 실패 흐름을 확인할 수 있습니다.
+- 제출은 `app/contact/actions.ts`의 `submitInquiry`가 처리합니다. 로직은 `lib/inquiry/save-inquiry.ts`(재검증 → honeypot → `clientToken` 중복 → IP 해시 10분 3건 제한 → 저장 → 알림 메일)에 있고, 실패는 `{ ok: false, fieldErrors?, message? }`로 반환하며 성공하면 쿠키를 설정하고 `/contact/complete`로 리디렉션합니다(쿠키가 없으면 `/contact`로 이동). `IP_HASH_SALT`가 없으면 접수가 실패합니다.
 - 참고 사진은 선택 UI만 있고 전송·저장하지 않습니다.
-- 문의 알림 메일은 `lib/email/`의 `sendInquiryNotification`으로 보냅니다. throw하지 않고 실패 사유를 반환하며, 폼에는 아직 연결하지 않았습니다(Task 012).
+- 문의 알림 메일은 `lib/email/`의 `sendInquiryNotification`으로 보냅니다. throw하지 않고 실패 사유를 반환하며, 발송에 실패해도 접수는 성공하고 `inquiry.email_status`가 `failed`로 남습니다.
 - shadcn이 새로 생성하는 컴포넌트의 `data-checked:` 같은 variant는 이 프로젝트 CSS에서 Radix의 `data-state`와 맞지 않으므로 `data-[state=checked]:`로 바꿔 씁니다.
 
 ## 개발 가이드라인

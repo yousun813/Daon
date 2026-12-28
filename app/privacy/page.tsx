@@ -24,6 +24,11 @@ export default async function PrivacyPage() {
       body: content["privacy.purpose"] ?? "",
     },
     {
+      id: "transfer",
+      title: content["privacy.transfer.title"] ?? "",
+      body: content["privacy.transfer"] ?? "",
+    },
+    {
       id: "retention",
       title: content["privacy.retention.title"] ?? "",
       body: content["privacy.retention"] ?? "",
