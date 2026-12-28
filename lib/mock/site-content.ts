@@ -161,6 +161,9 @@ const CONTENT: Record<ContentPage, Record<string, string>> = {
       "IP 주소는 원문을 저장하지 않고 알아볼 수 없게 변환한 해시 값만 저장합니다.",
     "purpose.title": "이용 목적",
     "purpose": "제작 문의 상담과 회신, 스팸 방지",
+    "transfer.title": "처리 위탁과 국외 이전",
+    "transfer":
+      "문의 알림 메일 발송을 위해 아래와 같이 처리를 위탁하며, 정보가 국외에 저장됩니다.\n받는 자: Resend (Plus Five Five, Inc.)\n국가: 미국\n항목: 이름, 연락처 또는 이메일, 회사/단체명·부서·직함, 문의 내용\n시기와 방법: 문의 접수 시 암호화 통신으로 전송\n목적: 알림 메일 발송\n보관기간: 발송 기록 30일",
     "retention.title": "보관기간",
     "retention": "문의 정보: 접수일로부터 12개월\nIP 해시: 30일",
     "destruction.title": "파기",
